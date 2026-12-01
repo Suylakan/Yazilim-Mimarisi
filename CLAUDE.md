@@ -1,0 +1,238 @@
+# CLAUDE.md — PRJ-2 Yurt Yönetim Sistemi
+
+Kırklareli Üniversitesi, Yazılım Mühendisliği — **Yazılım Mimarisi ve Tasarımı** dönem projesi
+(ders notunun %10'u). Kaynak: `Yazilim_Mimarisi_ve_Tasarimi_Donem_Projesi_Yonergesi.pdf`
+(PRJ-2 tanımı s. 7, ortak gereksinimler s. 2–4, puanlama s. 13).
+
+**Amaç:** Öğrencilerin profil, oda ve izin işlemlerini; yurt personelinin öğrenci, oda,
+yerleştirme ve izin taleplerini yönetebildiği bir **Java** uygulaması.
+
+---
+
+## 1. Çalışma şekli (önemli)
+
+- Proje **parça parça** geliştirilir. Bir oturumda yalnızca bir fazın (bkz. §10) bir parçası
+  yapılır; faz bitince durulur, kullanıcıya özet verilir, **onay almadan sonraki faza geçilmez**.
+- Her yeni sınıf/desen eklendiğinde §5–§7'deki tablolar ve §10'daki durum güncellenir.
+- Tasarım desenleri **gerçek bir problemi çözmeli**; sadece sınıf adıyla veya `if-else`/`switch`
+  ile taklit edilmiş desen kabul edilmez (yönerge 5.5). Her desen için "neden seçildi / desen
+  olmasa ne sorun çıkardı" cevabı verilebilmeli.
+- UML diyagramları, README ve kod **birbiriyle tutarlı** kalmalı. Kodda yapı değişirse ilgili
+  diyagram da aynı adımda güncellenir.
+- Git: GitHub deposu **https://github.com/Suylakan/Yazilim-Mimarisi** (remote `origin`, ana dal
+  `main`). Commit/push yalnızca kullanıcı isteyince yapılır. Teslim bu depo üzerinden.
+
+## 2. Teknoloji yığını (onaylandı)
+
+| Konu | Seçim | Not |
+|---|---|---|
+| Dil | Java, `maven.compiler.release` = **21** | Makinede JDK 24 kurulu; 21 seviyesi hocanın makinesinde de çalışsın diye |
+| Arayüz | **JavaFX 21.0.6** (FXML + Controller) — masaüstü | Konsol uygulaması kabul edilmez |
+| Build | **Maven** (`javafx-maven-plugin` 0.0.8) | Makinede Maven 3.9 kurulu |
+| Veritabanı | **SQLite 3.47.1.0** (`org.xerial:sqlite-jdbc`), saf JDBC | Kurulum gerektirmez; ilişkisel, FK + CHECK destekli. FK denetimi `DatabaseManager.connectionProperties()` ile her bağlantıda açılır |
+| Şifre | PBKDF2WithHmacSHA256 (JDK yerleşik) + tuz | Düz metin şifre **asla** saklanmaz |
+| Test | JUnit 5 | İş kuralları ve State geçişleri için |
+| Diyagram | PlantUML kaynakları `docs/uml/*.puml` | Görseller `docs/uml/*.png` |
+
+Mimari: **katmanlı** — `ui (JavaFX controller) → service (iş kuralları) → dao (JDBC) → SQLite`.
+Controller'lar doğrudan SQL çalıştırmaz; iş kuralları service katmanındadır, mümkün olanlar
+ayrıca DB kısıtı (UNIQUE / CHECK / FK / kısmi index) ile de korunur.
+
+## 3. Gereksinimler (kontrol listesi)
+
+Durum işaretleri: `[ ]` yapılmadı, `[~]` kısmen, `[x]` tamam.
+
+### Ortak (tüm projeler — yönerge 5.1)
+- [ ] ORT-1 CRUD işlemleri
+- [ ] ORT-2 Grafik kullanıcı arayüzü (konsol yok)
+- [ ] ORT-3 Kullanıcı rolleri + rol bazlı yetkilendirme; ekranlar/işlemler role göre sınırlı
+- [~] ORT-4 İlişkisel veritabanında kalıcı veri (uygulama kapanıp açılınca veri korunur) — şema + bağlantı hazır (Faz 1)
+- [ ] ORT-5 İş kuralları: geçersiz/çelişkili kayıt engellenir
+- [ ] ORT-6 Uygun hata, doğrulama ve bilgilendirme mesajları
+
+### A. Öğrenci işlemleri
+- [ ] OGR-1 Kullanıcı adı **veya** e-posta **veya** öğrenci no + şifre ile giriş
+- [ ] OGR-2 Kendi profilini görüntüleme; yetkili alanları (telefon, e-posta, adres vb.) güncelleme
+- [ ] OGR-3 Yurt/bina, oda no, oda kapasitesi ve oda arkadaşlarının temel bilgilerini görme
+- [ ] OGR-4 **Yalnızca kendi odasındaki** öğrencilerin izin verilen temel bilgilerini görme
+- [ ] OGR-5 İzin talebi oluşturma (başlangıç, bitiş tarihi, neden)
+- [ ] OGR-6 Kendi taleplerini ve durumlarını görme (Beklemede / Onaylandı / Reddedildi)
+- [ ] OGR-7 Onaylanan/reddedilen taleplerde personel açıklamasını görme
+- [ ] OGR-8 Geçmiş izin taleplerini listeleme
+
+### B. Personel işlemleri
+- [ ] PER-1 Giriş
+- [ ] PER-2 Yeni öğrenci kaydı (ad, soyad, öğrenci no, iletişim, yurt/oda bilgisi)
+- [ ] PER-3 Tüm öğrencileri listeleme; ad, soyad, öğrenci no veya oda no ile arama
+- [ ] PER-4 Öğrenci detayı + öğrencinin izin geçmişi
+- [ ] PER-5 Yeni oda oluşturma (oda no, kapasite, yurt/bina, özellikler)
+- [ ] PER-6 Oda güncelleme, listeleme; oda no / bina ile arama
+- [ ] PER-7 Öğrenciyi odaya yerleştirme ve oda değiştirme
+- [ ] PER-8 Oda doluysa yerleştirme engellenir + bilgilendirme mesajı
+- [ ] PER-9 Öğrenci aynı zaman aralığında birden fazla odada aktif olamaz
+- [ ] PER-10 Bekleyen izin taleplerini listeleme, detay, onay/red
+- [ ] PER-11 Karara isteğe bağlı açıklama girme
+- [ ] PER-12 Belirli tarih aralığında izinli öğrencileri listeleme
+- [ ] PER-13 Oda listesi, öğrenci listesi ve oda doluluk bilgisi
+
+### C. Sistem ve güvenlik
+- [ ] SYS-1 Öğrenci ve Personel rolleri
+- [ ] SYS-2 Öğrenci yalnızca kendi kaydına + oda arkadaşlarının izinli temel bilgilerine erişir
+- [ ] SYS-3 Personel öğrenci, oda, yerleştirme ve izin işlemlerini yönetir
+- [ ] SYS-4 Oda kapasitesi ve aktif yerleşim kuralları kontrol edilir
+- [ ] SYS-5 İzinde başlangıç tarihi bitiş tarihinden sonra olamaz
+- [ ] SYS-6 İzin kararları ve yerleştirme değişiklikleri DB'de tutarlı (transaction) güncellenir
+
+## 4. Puanlama (100 puan)
+
+| # | Kriter | Puan |
+|---|---|---|
+| 1 | Sunum saatinde hazır bulunma | 5 |
+| 2 | GitHub deposu + README yeterliliği | 5 |
+| 3 | CRUD işlemleri | **10** |
+| 4 | Kullanıcı arayüzünün yeterliliği ve işlevselliği | **10** |
+| 5 | Veritabanı işlemleri ve kalıcı veri | 5 |
+| 6 | UML diyagramları ve dokümantasyon | 5 |
+| 7 | Sunumda sorulara cevap | 5 |
+| 8 | Ekip üyelerinin projeye hâkimiyeti | 5 |
+| 9 | Abstract Class kullanımı | 5 |
+| 10 | Singleton | 5 |
+| 11 | Factory / Abstract Factory | **10** |
+| 12 | Observer | **10** |
+| 13 | State | **10** |
+| 14 | Ekip deseni 1 | 5 |
+| 15 | Ekip deseni 2 | 5 |
+
+## 5. Tasarım desenleri planı (en az 6 farklı desen)
+
+| Desen | Zorunlu mu | Planlanan uygulama | Çözdüğü problem |
+|---|---|---|---|
+| Singleton | Evet | ✅ `config/DatabaseManager` (DB yolu, bağlantı ayarları, tek seferlik şema kurulumu). Faz 2: `SessionManager` (oturumdaki kullanıcı) | Birden fazla bağlantı/oturum nesnesi tutarsızlığı, şemanın tekrar kurulması, FK denetiminin unutulması |
+| Factory / Abstract Factory | Evet | `UserFactory`: DB satırındaki role göre `Student` / `Staff` üretir. İsteğe bağlı: `RoleViewFactory` (Abstract Factory) → `StudentViewFactory`, `StaffViewFactory` rol bazlı ana ekran + menü ailesi üretir | Rol kontrolü için her yere `if (rol == ...)` yazılması |
+| Observer | Evet | Kendi `LeaveRequestObserver` arayüzümüz + `LeaveRequestEventPublisher` (Subject). Talep oluşturulunca/karar verilince: öğrenci bildirim paneli, personel "bekleyen talep" sayacı, oda doluluk görünümü güncellenir | Ekranların birbirini doğrudan çağırması (sıkı bağlılık) |
+| State | Evet | `LeaveRequest` içinde `LeaveRequestState` (abstract) → `PendingState`, `ApprovedState`, `RejectedState`. `approve()/reject()` geçişleri state nesnelerinde; sonuçlanmış talebe tekrar karar verilemez | Durum kontrolünün `switch` ile her metoda dağılması |
+| **Ek 1 (öneri)** Strategy | Ekip seçimi | `StudentSearchStrategy` → ad, soyad, öğrenci no, oda no ile arama stratejileri; `RoomSearchStrategy` → oda no / bina | Arama kriterlerinin tek metotta `if-else` yığını olması |
+| **Ek 2 (öneri)** Template Method | Ekip seçimi | `AbstractDao<T>`: bağlantı al → hazırla → çalıştır → satırı eşle akışı sabit; `mapRow`, tablo/SQL adımları alt sınıfta | Her DAO'da tekrar eden JDBC kodu |
+
+> Ek desenler yönergeye göre **proje başlamadan önce** belirlenmeli. Strategy + Template Method
+> önerildi; alternatifler: Facade (yerleştirme işlemleri), Builder (öğrenci kaydı), Command.
+> Factory ve Abstract Factory birlikte kullanılsa da tek gereksinim sayılır — ek desen yerine geçmez.
+
+## 6. Abstract class planı (en az 2; class diagram'da gösterilecek)
+
+| Abstract class | Somut alt sınıflar | Ortak davranış/özellik |
+|---|---|---|
+| `User` | `Student`, `Staff` | id, kullanıcı adı, e-posta, ad-soyad, şifre hash'i, `getRole()` |
+| `AbstractDao<T>` | `StudentDao`, `StaffDao`, `RoomDao`, `PlacementDao`, `LeaveRequestDao` | CRUD şablonu (Template Method) |
+| `LeaveRequestState` | `PendingState`, `ApprovedState`, `RejectedState` | `approve()`, `reject()`, `getDisplayName()` |
+
+## 7. Veri modeli taslağı (ER diyagramının temeli)
+
+- `users` (id PK, username UQ, email UQ, password_hash, salt, role CHECK IN ('STUDENT','STAFF'), first_name, last_name, phone, created_at)
+- `students` (user_id PK/FK→users, student_no UQ, address)
+- `staff` (user_id PK/FK→users, title)
+- `buildings` (id PK, name UQ, address)
+- `rooms` (id PK, building_id FK→buildings, room_no, capacity CHECK > 0, features; UQ(building_id, room_no))
+- `placements` (id PK, student_id FK, room_id FK, start_date, end_date NULL) — `end_date IS NULL` = aktif.
+  Kısmi unique index: öğrenci başına tek aktif yerleşim. Kapasite kontrolü service'te transaction içinde.
+- `leave_requests` (id PK, student_id FK, start_date, end_date, reason, status CHECK IN ('PENDING','APPROVED','REJECTED'), staff_note NULL, decided_by FK→staff NULL, created_at, decided_at NULL; CHECK(start_date <= end_date))
+
+Tarihler SQLite'ta ISO-8601 `TEXT` (`yyyy-MM-dd`), Java'da `LocalDate`.
+
+Gerçek şema: `src/main/resources/db/schema.sql` (yukarıdaki taslak burada uygulandı; ayrıca
+`leave_requests` için "PENDING ↔ decided_at boş" tutarlılık CHECK'i var). Örnek bina/oda verisi:
+`db/seed.sql`. Demo kullanıcılar şifre hash'i gerektirdiği için Faz 2'de Java'dan eklenecek.
+
+**Şema kurulumu:** `SchemaInitializer`, `PRAGMA user_version` 0 ise `schema.sql` + `seed.sql`'i tek
+transaction'da çalıştırır ve sürümü `SCHEMA_VERSION`'a çeker. SQL dosyalarında yorumlar satır başında
+`--` ile yazılır ve `;` içermez (betik `;` ile bölünüyor). **Şema değişirse:** `SCHEMA_VERSION`
+artırılır ve geliştirme DB'si (`~/.yurt-yonetim/yurt.db`) silinip yeniden oluşturulur.
+
+## 8. Planlanan klasör/paket yapısı
+
+```
+pom.xml
+src/main/java/tr/edu/klu/yurt/
+    App.java                  # JavaFX giriş noktası
+    config/                   # DatabaseManager (Singleton), AppConfig
+    model/                    # User (abstract), Student, Staff, Building, Room, Placement, LeaveRequest
+    model/state/              # LeaveRequestState (abstract) + durumlar
+    dao/                      # AbstractDao<T> + somut DAO'lar
+    service/                  # AuthService, StudentService, RoomService, PlacementService, LeaveRequestService
+    service/search/           # Strategy arayüzü + stratejiler
+    event/                    # Observer arayüzü + publisher
+    factory/                  # UserFactory, (RoleViewFactory)
+    session/                  # SessionManager (Singleton)
+    ui/                       # controller'lar (student/, staff/, common/)
+src/main/resources/
+    fxml/  css/  db/schema.sql  db/seed.sql  app.properties
+src/test/java/...             # JUnit 5
+docs/uml/                     # use-case, ER, class, sequence (.puml + .png)
+docs/design-patterns.md       # desenlerin amacı, sınıfları, ilişkileri
+README.md
+```
+
+## 9. Kodlama kuralları
+
+- Kod tanımlayıcıları (sınıf, metot, değişken, tablo) **İngilizce**; arayüz metinleri, hata/bilgi
+  mesajları ve dokümantasyon **Türkçe** (ç, ğ, ı, ö, ş, ü doğru yazılır).
+- Kaynak dosyalar UTF-8 (`project.build.sourceEncoding = UTF-8`).
+- SQL'de daima `PreparedStatement`; string birleştirerek sorgu yok.
+- Rol kontrolü hem ekran açılırken hem service metodunda yapılır (UI gizlemek tek başına yetmez).
+- Çok adımlı DB değişiklikleri (yerleştirme/oda değişikliği, izin kararı) tek transaction'da.
+- Kullanıcıya gösterilen hatalar anlaşılır Türkçe mesaj; stack trace kullanıcıya gösterilmez.
+- DB dosyası git'e eklenmez; şema ve örnek veri `schema.sql` / `seed.sql` ile uygulama ilk
+  açılışta otomatik kurulur.
+- DB varsayılan olarak **proje dışında** `~/.yurt-yonetim/yurt.db` konumunda (proje klasörü
+  OneDrive içinde; senkronizasyon SQLite dosyasını kilitleyebilir). Yol `app.properties`
+  (`db.path`) veya `-Dyurt.db.path=...` ile değiştirilebilir.
+- Testler gerçek DB dosyasına dokunmaz; `jdbc:sqlite::memory:` kullanır.
+
+## 10. Yol haritası (fazlar)
+
+| Faz | İçerik | Durum |
+|---|---|---|
+| 0 | Yönerge analizi, CLAUDE.md, kararların netleşmesi | ✅ |
+| 1 | Maven iskeleti, JavaFX başlangıç penceresi, `DatabaseManager` (Singleton), `schema.sql` + `seed.sql`, `.gitignore`, git init + remote, şema testleri (7) | ✅ (commit edilmedi) |
+| 2 | Model + `User`/`AbstractDao` abstract sınıfları, `UserFactory`, giriş ekranı, `SessionManager`, rol bazlı ana ekran | ⏳ |
+| 3 | Personel: bina/oda CRUD + öğrenci CRUD + arama (Strategy) | ⏳ |
+| 4 | Yerleştirme ve oda değişikliği; kapasite + tek aktif yerleşim kuralları; doluluk görünümü | ⏳ |
+| 5 | İzin talepleri: State + Observer; öğrenci ekranları, personel onay/red, tarih aralığında izinliler | ⏳ |
+| 6 | Öğrenci profil/oda arkadaşı ekranları, yetki sınırları, mesajlar, arayüz cilası | ⏳ |
+| 7 | JUnit testleri (iş kuralları, state geçişleri) | ⏳ |
+| 8 | UML (use-case, ER, class, sequence), `docs/design-patterns.md`, README, sunum hazırlığı | ⏳ |
+
+Sequence diagram adayı: **Personelin izin talebini onaylaması**
+(Controller → LeaveRequestService → LeaveRequest/State → LeaveRequestDao → Observer'lar).
+
+## 11. Açık kararlar (kullanıcıya sorulacak)
+
+1. ~~Platform/teknoloji~~ → JavaFX + SQLite + Maven (onaylandı)
+2. ~~Ek 2 desen~~ → Strategy + Template Method (onaylandı)
+3. ~~Kod dili~~ → İngilizce tanımlayıcı + Türkçe arayüz (onaylandı)
+4. **Açık:** Ekip üyeleri ve GitHub profil linkleri (README'de zorunlu).
+5. ~~GitHub deposu~~ → https://github.com/Suylakan/Yazilim-Mimarisi
+
+## 12. Komutlar
+
+| Amaç | Komut |
+|---|---|
+| Uygulamayı çalıştır | `mvn javafx:run` |
+| Testleri çalıştır | `mvn test` |
+| Temiz derleme | `mvn clean compile` |
+| IDE'den çalıştırma | `tr.edu.klu.yurt.Launcher` sınıfını Run et (`App` değil) |
+| Geliştirme DB'sini sıfırla | `~/.yurt-yonetim/yurt.db` dosyasını sil, uygulamayı yeniden aç |
+
+JDK 24 ile çalışırken görülen `sun.misc.Unsafe` / `--enable-native-access` **WARNING** satırları
+Maven, JavaFX ve sqlite-jdbc kütüphanelerinden gelir; zararsızdır. JDK 21'i bozmamak için
+bastırma bayrağı eklenmedi.
+
+## 13. Teslim kontrol listesi (yönerge 7–8)
+
+- [~] GitHub deposu (https://github.com/Suylakan/Yazilim-Mimarisi); ekip üyelerinin katkıları commit geçmişinde görünür
+- [ ] README: amaç, özellikler, teknolojiler, mimari, DB kurulumu, kurulum/çalıştırma adımları, ekip üyeleri + GitHub linkleri
+- [ ] Kullanıcı rolleri ve yetkiler dokümanı
+- [ ] Use-Case, ER, Class (≥2 abstract class), Sequence diyagramları
+- [ ] Desen açıklamaları (amaç, sınıflar, ilişkiler)
+- [ ] Sunum: uygulama çalıştırılarak arayüz, işlevler, kod yapısı, DB ilişkileri, desenler anlatılır;
+      her ekip üyesi projenin tamamına hâkim olmalı

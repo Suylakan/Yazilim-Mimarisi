@@ -1,0 +1,40 @@
+/* Yurt Yönetim Sistemi - ortak stiller */
+
+.root-pane {
+    -fx-background-color: #f5f7fa;
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-font-size: 14px;
+}
+
+.title {
+    -fx-font-size: 26px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1f3a5f;
+}
+
+.subtitle {
+    -fx-text-fill: #5b6b7f;
+}
+
+.info-card {
+    -fx-background-color: white;
+    -fx-background-radius: 8;
+    -fx-border-color: #dde3ea;
+    -fx-border-radius: 8;
+    -fx-padding: 16;
+}
+
+.info-key {
+    -fx-font-weight: bold;
+    -fx-text-fill: #33475b;
+}
+
+.status-ok {
+    -fx-text-fill: #1e7b3a;
+    -fx-font-weight: bold;
+}
+
+.status-error {
+    -fx-text-fill: #b3261e;
+    -fx-font-weight: bold;
+}

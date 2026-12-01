@@ -1,0 +1,26 @@
+# Maven çıktıları
+target/
+
+# Yerel veritabanı dosyaları (şema ve örnek veri src/main/resources/db altında)
+data/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# IDE dosyaları
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+out/
+
+# İşletim sistemi dosyaları
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Claude Code yerel ayarları
+.claude/settings.local.json
