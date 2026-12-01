@@ -7,9 +7,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.DriverManager;
-import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.Properties;
 
 /**
@@ -28,7 +26,7 @@ import java.util.Properties;
  * döndürür. Çağıran taraf bağlantıyı {@code try-with-resources} ile kapatmalıdır. Birden fazla
  * tabloyu değiştiren işlemler (ör. oda değişikliği) tek bağlantı üzerinde transaction ile yapılır.
  */
-public final class DatabaseManager {
+public final class DatabaseManager implements ConnectionProvider {
 
     private static DatabaseManager instance;
 
@@ -72,6 +70,7 @@ public final class DatabaseManager {
     }
 
     /** Yabancı anahtar denetimi açık, yeni bir bağlantı döndürür. */
+    @Override
     public Connection getConnection() throws SQLException {
         return DriverManager.getConnection(jdbcUrl, connectionProperties());
     }
@@ -86,22 +85,5 @@ public final class DatabaseManager {
 
     public Path getDatabasePath() {
         return databasePath;
-    }
-
-    /** Kurulu şema sürümü ({@code PRAGMA user_version}). */
-    public int getSchemaVersion() throws SQLException {
-        try (Connection connection = getConnection()) {
-            return SchemaInitializer.readUserVersion(connection);
-        }
-    }
-
-    /** Veritabanındaki kullanıcı tablolarının sayısı (başlangıç ekranındaki durum bilgisi için). */
-    public int countTables() throws SQLException {
-        String sql = "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'";
-        try (Connection connection = getConnection();
-             Statement statement = connection.createStatement();
-             ResultSet rs = statement.executeQuery(sql)) {
-            return rs.next() ? rs.getInt(1) : 0;
-        }
     }
 }

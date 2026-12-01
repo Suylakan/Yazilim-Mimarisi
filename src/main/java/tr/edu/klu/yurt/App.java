@@ -1,53 +1,60 @@
 package tr.edu.klu.yurt;
 
 import javafx.application.Application;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Parent;
-import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.stage.Stage;
 import tr.edu.klu.yurt.config.DatabaseManager;
+import tr.edu.klu.yurt.config.DemoDataSeeder;
+import tr.edu.klu.yurt.exception.AppException;
+import tr.edu.klu.yurt.ui.Navigator;
 
-import java.io.IOException;
-import java.net.URL;
-import java.sql.SQLException;
-import java.util.Objects;
-
-/** JavaFX uygulamasının giriş noktası. */
+/** JavaFX uygulamasının giriş noktası: veritabanını hazırlar ve giriş ekranını açar. */
 public class App extends Application {
 
-    public static final String TITLE = "Yurt Yönetim Sistemi";
+    private static final String DB_ERROR_HEADER = "Veritabanı hazırlanamadı.";
 
     @Override
     public void start(Stage stage) {
+        DatabaseManager database;
         try {
-            DatabaseManager.getInstance().initialize();
-        } catch (SQLException e) {
+            database = DatabaseManager.getInstance();
+        } catch (RuntimeException e) {
+            // AppConfig hataları zaten Türkçe ve kullanıcıya yöneliktir (ör. eksik ayar).
             e.printStackTrace();
-            showFatalError("Veritabanı hazırlanamadı.", e.getMessage());
+            showFatalError("Uygulama ayarları okunamadı.", e.getMessage());
             return;
         }
 
         try {
-            Parent root = FXMLLoader.load(resource("/fxml/main.fxml"));
-            Scene scene = new Scene(root, 720, 440);
-            scene.getStylesheets().add(resource("/css/app.css").toExternalForm());
-            stage.setTitle(TITLE);
-            stage.setScene(scene);
-            stage.show();
-        } catch (IOException e) {
+            database.initialize();
+            new DemoDataSeeder(database).seedIfEmpty();
+        } catch (AppException e) {
             e.printStackTrace();
-            showFatalError("Ana ekran yüklenemedi.", e.getMessage());
+            showFatalError(DB_ERROR_HEADER, e.getMessage());
+            return;
+        } catch (Exception e) {
+            // SQLite'ın teknik (İngilizce) mesajı kullanıcıya gösterilmez; ayrıntı konsola yazılır.
+            e.printStackTrace();
+            showFatalError(DB_ERROR_HEADER, "Veritabanı dosyası açılamadı:\n" + database.getDatabasePath()
+                    + "\n\nDosya bozuk veya erişilemiyor olabilir. Dosyayı silip uygulamayı yeniden "
+                    + "başlatırsanız veritabanı örnek verilerle yeniden oluşturulur.");
+            return;
         }
-    }
 
-    private static URL resource(String path) {
-        return Objects.requireNonNull(App.class.getResource(path), path + " bulunamadı");
+        try {
+            Navigator.init(stage);
+            Navigator.showLogin();
+            stage.show();
+        } catch (RuntimeException e) {
+            e.printStackTrace();
+            showFatalError("Uygulama ekranı yüklenemedi.",
+                    "Arayüz dosyaları yüklenirken bir hata oluştu. Ayrıntılar konsola yazıldı.");
+        }
     }
 
     private static void showFatalError(String header, String detail) {
         Alert alert = new Alert(Alert.AlertType.ERROR);
-        alert.setTitle(TITLE);
+        alert.setTitle(Navigator.APP_TITLE);
         alert.setHeaderText(header);
         alert.setContentText(detail);
         alert.showAndWait();

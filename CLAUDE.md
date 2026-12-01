@@ -44,14 +44,14 @@ Durum işaretleri: `[ ]` yapılmadı, `[~]` kısmen, `[x]` tamam.
 
 ### Ortak (tüm projeler — yönerge 5.1)
 - [ ] ORT-1 CRUD işlemleri
-- [ ] ORT-2 Grafik kullanıcı arayüzü (konsol yok)
-- [ ] ORT-3 Kullanıcı rolleri + rol bazlı yetkilendirme; ekranlar/işlemler role göre sınırlı
+- [~] ORT-2 Grafik kullanıcı arayüzü (konsol yok) — giriş + rol bazlı ana ekran (Faz 2)
+- [~] ORT-3 Kullanıcı rolleri + rol bazlı yetkilendirme; ekranlar/işlemler role göre sınırlı — menüler Abstract Factory ile role özel; `SessionManager.requireRole` hazır, servislerde Faz 3+ kullanılacak
 - [~] ORT-4 İlişkisel veritabanında kalıcı veri (uygulama kapanıp açılınca veri korunur) — şema + bağlantı hazır (Faz 1)
 - [ ] ORT-5 İş kuralları: geçersiz/çelişkili kayıt engellenir
-- [ ] ORT-6 Uygun hata, doğrulama ve bilgilendirme mesajları
+- [~] ORT-6 Uygun hata, doğrulama ve bilgilendirme mesajları — giriş ekranı ve açılış hataları Türkçe
 
 ### A. Öğrenci işlemleri
-- [ ] OGR-1 Kullanıcı adı **veya** e-posta **veya** öğrenci no + şifre ile giriş
+- [x] OGR-1 Kullanıcı adı **veya** e-posta **veya** öğrenci no + şifre ile giriş (belirsiz eşleşmede giriş reddedilir)
 - [ ] OGR-2 Kendi profilini görüntüleme; yetkili alanları (telefon, e-posta, adres vb.) güncelleme
 - [ ] OGR-3 Yurt/bina, oda no, oda kapasitesi ve oda arkadaşlarının temel bilgilerini görme
 - [ ] OGR-4 **Yalnızca kendi odasındaki** öğrencilerin izin verilen temel bilgilerini görme
@@ -61,7 +61,7 @@ Durum işaretleri: `[ ]` yapılmadı, `[~]` kısmen, `[x]` tamam.
 - [ ] OGR-8 Geçmiş izin taleplerini listeleme
 
 ### B. Personel işlemleri
-- [ ] PER-1 Giriş
+- [x] PER-1 Giriş
 - [ ] PER-2 Yeni öğrenci kaydı (ad, soyad, öğrenci no, iletişim, yurt/oda bilgisi)
 - [ ] PER-3 Tüm öğrencileri listeleme; ad, soyad, öğrenci no veya oda no ile arama
 - [ ] PER-4 Öğrenci detayı + öğrencinin izin geçmişi
@@ -76,7 +76,7 @@ Durum işaretleri: `[ ]` yapılmadı, `[~]` kısmen, `[x]` tamam.
 - [ ] PER-13 Oda listesi, öğrenci listesi ve oda doluluk bilgisi
 
 ### C. Sistem ve güvenlik
-- [ ] SYS-1 Öğrenci ve Personel rolleri
+- [x] SYS-1 Öğrenci ve Personel rolleri
 - [ ] SYS-2 Öğrenci yalnızca kendi kaydına + oda arkadaşlarının izinli temel bilgilerine erişir
 - [ ] SYS-3 Personel öğrenci, oda, yerleştirme ve izin işlemlerini yönetir
 - [ ] SYS-4 Oda kapasitesi ve aktif yerleşim kuralları kontrol edilir
@@ -107,24 +107,27 @@ Durum işaretleri: `[ ]` yapılmadı, `[~]` kısmen, `[x]` tamam.
 
 | Desen | Zorunlu mu | Planlanan uygulama | Çözdüğü problem |
 |---|---|---|---|
-| Singleton | Evet | ✅ `config/DatabaseManager` (DB yolu, bağlantı ayarları, tek seferlik şema kurulumu). Faz 2: `SessionManager` (oturumdaki kullanıcı) | Birden fazla bağlantı/oturum nesnesi tutarsızlığı, şemanın tekrar kurulması, FK denetiminin unutulması |
-| Factory / Abstract Factory | Evet | `UserFactory`: DB satırındaki role göre `Student` / `Staff` üretir. İsteğe bağlı: `RoleViewFactory` (Abstract Factory) → `StudentViewFactory`, `StaffViewFactory` rol bazlı ana ekran + menü ailesi üretir | Rol kontrolü için her yere `if (rol == ...)` yazılması |
+| Singleton | Evet | ✅ `config/DatabaseManager` (DB yolu, bağlantı ayarları, tek seferlik şema kurulumu). ✅ `session/SessionManager` (oturumdaki kullanıcı, `requireUser` / `requireRole`) | Birden fazla bağlantı/oturum nesnesi tutarsızlığı, şemanın tekrar kurulması, FK denetiminin unutulması, ekranların farklı oturum bilgisi tutması |
+| Factory / Abstract Factory | Evet | ✅ Factory: `factory/UserFactory.create(UserData)` — role göre `Student` / `Staff` (EnumMap kaydı, if/switch yok; çağıran `UserDao.mapRow`). ✅ Abstract Factory: `ui/factory/RoleViewFactory` → somut fabrikalar `StudentViewFactory`, `StaffViewFactory`; soyut ürünler `HomePage`, `RoleMenu`; somut ürünler `ui/student/StudentHomePage`, `StudentMenu`, `ui/staff/StaffHomePage`, `StaffMenu`; istemci `MainShellController`; seçim `RoleViewFactories` | Rol → sınıf ve rol → ekran kararının her yere `if (rol == ...)` olarak dağılması; öğrenci/personel ekranlarının karışması |
 | Observer | Evet | Kendi `LeaveRequestObserver` arayüzümüz + `LeaveRequestEventPublisher` (Subject). Talep oluşturulunca/karar verilince: öğrenci bildirim paneli, personel "bekleyen talep" sayacı, oda doluluk görünümü güncellenir | Ekranların birbirini doğrudan çağırması (sıkı bağlılık) |
 | State | Evet | `LeaveRequest` içinde `LeaveRequestState` (abstract) → `PendingState`, `ApprovedState`, `RejectedState`. `approve()/reject()` geçişleri state nesnelerinde; sonuçlanmış talebe tekrar karar verilemez | Durum kontrolünün `switch` ile her metoda dağılması |
-| **Ek 1 (öneri)** Strategy | Ekip seçimi | `StudentSearchStrategy` → ad, soyad, öğrenci no, oda no ile arama stratejileri; `RoomSearchStrategy` → oda no / bina | Arama kriterlerinin tek metotta `if-else` yığını olması |
-| **Ek 2 (öneri)** Template Method | Ekip seçimi | `AbstractDao<T>`: bağlantı al → hazırla → çalıştır → satırı eşle akışı sabit; `mapRow`, tablo/SQL adımları alt sınıfta | Her DAO'da tekrar eden JDBC kodu |
+| **Ek 1** Strategy | Ekip seçimi | (Faz 3) `StudentSearchStrategy` → ad, soyad, öğrenci no, oda no ile arama stratejileri; `RoomSearchStrategy` → oda no / bina | Arama kriterlerinin tek metotta `if-else` yığını olması |
+| **Ek 2** Template Method | Ekip seçimi | ✅ `dao/AbstractDao<T>`: `final` şablon metotlar (`findById`, `findAll`, `deleteById`, `count`, `query`) iskeleti sabitler; alt sınıf `tableName`, `selectSql`, `mapRow` adımlarını + `idColumn`/`selectIdColumn`/`orderByClause` kancalarını doldurur. Somut: `UserDao` | Her DAO'da tekrar eden JDBC kodu; kaynak kapatma / hata sarmanın unutulması |
 
-> Ek desenler yönergeye göre **proje başlamadan önce** belirlenmeli. Strategy + Template Method
-> önerildi; alternatifler: Facade (yerleştirme işlemleri), Builder (öğrenci kaydı), Command.
-> Factory ve Abstract Factory birlikte kullanılsa da tek gereksinim sayılır — ek desen yerine geçmez.
+> Ek desenler (Strategy + Template Method) onaylandı. Factory ve Abstract Factory birlikte
+> kullanılsa da tek gereksinim sayılır — ek desen yerine geçmez. Desen açıklamaları (problem /
+> çözüm / sınır) ilgili sınıfların javadoc'unda; Faz 8'de `docs/design-patterns.md`'ye taşınacak.
 
 ## 6. Abstract class planı (en az 2; class diagram'da gösterilecek)
 
 | Abstract class | Somut alt sınıflar | Ortak davranış/özellik |
 |---|---|---|
-| `User` | `Student`, `Staff` | id, kullanıcı adı, e-posta, ad-soyad, şifre hash'i, `getRole()` |
-| `AbstractDao<T>` | `StudentDao`, `StaffDao`, `RoomDao`, `PlacementDao`, `LeaveRequestDao` | CRUD şablonu (Template Method) |
-| `LeaveRequestState` | `PendingState`, `ApprovedState`, `RejectedState` | `approve()`, `reject()`, `getDisplayName()` |
+| ✅ `model/User` | `Student`, `Staff` | id, kullanıcı adı, e-posta, ad-soyad, telefon; `getFullName()`, `getDisplayName()`, abstract `getRole()`. Şifre hash'i bilerek modelde **yok** (yalnızca `UserDao.LoginCredentials`) |
+| ✅ `dao/AbstractDao<T>` | `UserDao` (Faz 2); Faz 3+: `BuildingDao`, `RoomDao`, `StudentDao` (liste/arama), `PlacementDao`, `LeaveRequestDao` | CRUD şablonu (Template Method) |
+| `LeaveRequestState` (Faz 5) | `PendingState`, `ApprovedState`, `RejectedState` | `approve()`, `reject()`, `getDisplayName()` |
+
+Ayrıca `exception/AppException` (abstract) kullanıcıya gösterilebilir Türkçe mesajlı hataların atası:
+`ValidationException`, `AuthenticationException`, `AccessDeniedException`, `DataAccessException`.
 
 ## 7. Veri modeli taslağı (ER diyagramının temeli)
 
@@ -141,36 +144,48 @@ Tarihler SQLite'ta ISO-8601 `TEXT` (`yyyy-MM-dd`), Java'da `LocalDate`.
 
 Gerçek şema: `src/main/resources/db/schema.sql` (yukarıdaki taslak burada uygulandı; ayrıca
 `leave_requests` için "PENDING ↔ decided_at boş" tutarlılık CHECK'i var). Örnek bina/oda verisi:
-`db/seed.sql`. Demo kullanıcılar şifre hash'i gerektirdiği için Faz 2'de Java'dan eklenecek.
+`db/seed.sql`. Demo kullanıcılar şifre hash'i gerektirdiği için `config/DemoDataSeeder` ile
+`users` tablosu boşken (ilk açılış) Java'dan eklenir — hesaplar §12'de.
 
 **Şema kurulumu:** `SchemaInitializer`, `PRAGMA user_version` 0 ise `schema.sql` + `seed.sql`'i tek
 transaction'da çalıştırır ve sürümü `SCHEMA_VERSION`'a çeker. SQL dosyalarında yorumlar satır başında
 `--` ile yazılır ve `;` içermez (betik `;` ile bölünüyor). **Şema değişirse:** `SCHEMA_VERSION`
 artırılır ve geliştirme DB'si (`~/.yurt-yonetim/yurt.db`) silinip yeniden oluşturulur.
 
-## 8. Planlanan klasör/paket yapısı
+## 8. Klasör/paket yapısı (✅ = mevcut)
 
 ```
 pom.xml
 src/main/java/tr/edu/klu/yurt/
-    App.java                  # JavaFX giriş noktası
-    config/                   # DatabaseManager (Singleton), AppConfig
-    model/                    # User (abstract), Student, Staff, Building, Room, Placement, LeaveRequest
-    model/state/              # LeaveRequestState (abstract) + durumlar
-    dao/                      # AbstractDao<T> + somut DAO'lar
-    service/                  # AuthService, StudentService, RoomService, PlacementService, LeaveRequestService
-    service/search/           # Strategy arayüzü + stratejiler
-    event/                    # Observer arayüzü + publisher
-    factory/                  # UserFactory, (RoleViewFactory)
-    session/                  # SessionManager (Singleton)
-    ui/                       # controller'lar (student/, staff/, common/)
+    App.java, Launcher.java   ✅ JavaFX giriş noktası (IDE için Launcher)
+    config/                   ✅ DatabaseManager (Singleton), ConnectionProvider, SqlWork, AppConfig,
+                                 SchemaInitializer, DemoDataSeeder
+    exception/                ✅ AppException (abstract) + alt türler
+    model/                    ✅ Role, User (abstract), Student, Staff | Faz 3+: Building, Room, Placement, LeaveRequest
+    model/state/              Faz 5: LeaveRequestState (abstract) + durumlar
+    dao/                      ✅ AbstractDao<T>, RowMapper, UserDao, LoginCredentials | Faz 3+: diğer DAO'lar
+    factory/                  ✅ UserFactory, UserData
+    security/                 ✅ PasswordHasher (PBKDF2), HashedPassword
+    session/                  ✅ SessionManager (Singleton)
+    service/                  ✅ AuthService | Faz 3+: StudentService, RoomService, PlacementService, LeaveRequestService
+    service/search/           Faz 3: Strategy arayüzü + stratejiler
+    event/                    Faz 5: Observer arayüzü + publisher
+    ui/                       ✅ Navigator (ekran geçişi)
+    ui/login/, ui/shell/      ✅ LoginController, MainShellController
+    ui/factory/               ✅ RoleViewFactory (Abstract Factory) + HomePage, RoleMenu, NavigationItem,
+                                 StudentViewFactory, StaffViewFactory, RoleViewFactories
+    ui/student/, ui/staff/    ✅ Somut ürünler (HomePage/Menu); sonraki fazlarda gerçek ekranlar buraya
+    ui/common/                ✅ Views (sayfa, bilgi kartı, yer tutucu yardımcıları)
 src/main/resources/
-    fxml/  css/  db/schema.sql  db/seed.sql  app.properties
-src/test/java/...             # JUnit 5
-docs/uml/                     # use-case, ER, class, sequence (.puml + .png)
-docs/design-patterns.md       # desenlerin amacı, sınıfları, ilişkileri
-README.md
+    fxml/ (login, main-shell)  css/app.css  db/schema.sql  db/seed.sql  app.properties
+src/test/java/...             ✅ JUnit 5 (35 test; UiSmokeTest JavaFX'i başlatır, ekran yoksa atlanır)
+docs/uml/                     Faz 8: use-case, ER, class, sequence (.puml + .png)
+docs/design-patterns.md       Faz 8
+README.md                     Faz 8
 ```
+
+**Yeni ekran ekleme:** İlgili rolün `StudentMenu` / `StaffMenu` sınıfındaki yer tutucu
+`NavigationItem` gerçek görünümle değiştirilir; `MainShellController`'a dokunulmaz.
 
 ## 9. Kodlama kuralları
 
@@ -186,15 +201,30 @@ README.md
 - DB varsayılan olarak **proje dışında** `~/.yurt-yonetim/yurt.db` konumunda (proje klasörü
   OneDrive içinde; senkronizasyon SQLite dosyasını kilitleyebilir). Yol `app.properties`
   (`db.path`) veya `-Dyurt.db.path=...` ile değiştirilebilir.
-- Testler gerçek DB dosyasına dokunmaz; `jdbc:sqlite::memory:` kullanır.
+- Testler gerçek DB dosyasına dokunmaz: şema testi `jdbc:sqlite::memory:`, DAO/servis testleri
+  `@TempDir` içinde `TestDatabase` (src/test/.../config) kullanır.
+- DAO'lar somut `DatabaseManager`'a değil `ConnectionProvider`'a bağımlıdır. Birden fazla tabloya
+  yazan işlemler `connections.inTransaction(conn -> ...)` içinde, DAO'nun `Connection` alan
+  metotlarıyla yapılır. DAO'lar `SQLException` yerine `DataAccessException` (unchecked) fırlatır.
+- Servisler varsayılan kurucuda gerçek bağımlılıkları (`DatabaseManager.getInstance()` vb.) kurar;
+  testler için bağımlılık alan ikinci bir kurucu sunar (bkz. `AuthService`).
+- Arayüz, `AppException` yakalayıp `getMessage()` gösterir; diğer hatalar konsola yazılır,
+  kullanıcıya genel Türkçe mesaj gösterilir.
+- **Giriş bilgisi ad alanları (Faz 3'te öğrenci/personel kaydında doğrulanacak):** kullanıcı adı
+  harfle başlar ve `@` içermez (yalnızca rakam olamaz), öğrenci no yalnızca rakam, e-posta `@` içerir.
+  Böylece bir giriş bilgisi tek bir sütunla eşleşir. `AuthService` ayrıca birden fazla hesap
+  eşleşirse girişi reddeder.
+- **Türkçe sıralama:** SQLite `ORDER BY` ikili (binary) sıralar; Ç, Ş, Ö, Ü, İ yanlış yere düşer.
+  Kullanıcıya gösterilen listeler (Faz 3+) Java'da `Collator.getInstance(Locale.forLanguageTag("tr-TR"))`
+  ile sıralanmalı.
 
 ## 10. Yol haritası (fazlar)
 
 | Faz | İçerik | Durum |
 |---|---|---|
 | 0 | Yönerge analizi, CLAUDE.md, kararların netleşmesi | ✅ |
-| 1 | Maven iskeleti, JavaFX başlangıç penceresi, `DatabaseManager` (Singleton), `schema.sql` + `seed.sql`, `.gitignore`, git init + remote, şema testleri (7) | ✅ (commit edilmedi) |
-| 2 | Model + `User`/`AbstractDao` abstract sınıfları, `UserFactory`, giriş ekranı, `SessionManager`, rol bazlı ana ekran | ⏳ |
+| 1 | Maven iskeleti, JavaFX başlangıç penceresi, `DatabaseManager` (Singleton), `schema.sql` + `seed.sql`, `.gitignore`, git init + remote, şema testleri (7) | ✅ commit `49eb7c0`, push edildi |
+| 2 | Model + `User`/`AbstractDao` abstract sınıfları, `UserFactory` + `RoleViewFactory` (Abstract Factory), PBKDF2 şifreleme, `AuthService`, `SessionManager`, demo hesaplar, giriş ekranı, rol bazlı ana ekran (menüde sonraki fazlar için yer tutucular); bağımsız inceleme (workflow) bulguları düzeltildi; 35 test | ✅ (commit edilmedi) |
 | 3 | Personel: bina/oda CRUD + öğrenci CRUD + arama (Strategy) | ⏳ |
 | 4 | Yerleştirme ve oda değişikliği; kapasite + tek aktif yerleşim kuralları; doluluk görünümü | ⏳ |
 | 5 | İzin talepleri: State + Observer; öğrenci ekranları, personel onay/red, tarih aralığında izinliler | ⏳ |
@@ -222,6 +252,18 @@ Sequence diagram adayı: **Personelin izin talebini onaylaması**
 | Temiz derleme | `mvn clean compile` |
 | IDE'den çalıştırma | `tr.edu.klu.yurt.Launcher` sınıfını Run et (`App` değil) |
 | Geliştirme DB'sini sıfırla | `~/.yurt-yonetim/yurt.db` dosyasını sil, uygulamayı yeniden aç |
+
+### Demo hesaplar (`DemoDataSeeder`, yalnızca `users` tablosu boşken eklenir)
+
+| Rol | Kullanıcı adı | E-posta | Öğrenci no | Şifre |
+|---|---|---|---|---|
+| Personel (Ayşe Yılmaz, Yurt Müdürü) | `personel` | personel@ornek.edu.tr | — | `Personel123` |
+| Öğrenci (Ahmet Kaya) | `ogrenci1` | ogrenci1@ornek.edu.tr | 2024010001 | `Ogrenci123` |
+| Öğrenci (Mehmet Demir) | `ogrenci2` | ogrenci2@ornek.edu.tr | 2024010002 | `Ogrenci123` |
+| Öğrenci (Zeynep Çelik) | `ogrenci3` | ogrenci3@ornek.edu.tr | 2024010003 | `Ogrenci123` |
+| Öğrenci (Elif Şahin) | `ogrenci4` | ogrenci4@ornek.edu.tr | 2024010004 | `Ogrenci123` |
+
+Bunlar yalnızca demo/test hesaplarıdır; README'ye Faz 8'de taşınacak.
 
 JDK 24 ile çalışırken görülen `sun.misc.Unsafe` / `--enable-native-access` **WARNING** satırları
 Maven, JavaFX ve sqlite-jdbc kütüphanelerinden gelir; zararsızdır. JDK 21'i bozmamak için
