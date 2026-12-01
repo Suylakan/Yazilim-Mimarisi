@@ -181,7 +181,8 @@ src/main/resources/
 src/test/java/...             ✅ JUnit 5 (35 test; UiSmokeTest JavaFX'i başlatır, ekran yoksa atlanır)
 docs/uml/                     Faz 8: use-case, ER, class, sequence (.puml + .png)
 docs/design-patterns.md       Faz 8
-README.md                     Faz 8
+README.md                     ✅ ilk sürüm (ekip, görev dağılımı, yol haritası, çalıştırma, demo hesaplar);
+                                 Faz 8'de mimari + diyagramlar + desen açıklamalarıyla tamamlanacak
 ```
 
 **Yeni ekran ekleme:** İlgili rolün `StudentMenu` / `StaffMenu` sınıfındaki yer tutucu
@@ -272,7 +273,7 @@ bastırma bayrağı eklenmedi.
 ## 13. Teslim kontrol listesi (yönerge 7–8)
 
 - [~] GitHub deposu (https://github.com/Suylakan/Yazilim-Mimarisi); ekip üyelerinin katkıları commit geçmişinde görünür
-- [ ] README: amaç, özellikler, teknolojiler, mimari, DB kurulumu, kurulum/çalıştırma adımları, ekip üyeleri + GitHub linkleri
+- [~] README: amaç, özellikler, teknolojiler, mimari, DB kurulumu, kurulum/çalıştırma adımları, ekip üyeleri + GitHub linkleri — ilk sürümde amaç, ekip + linkler, görevler, teknolojiler, kurulum/çalıştırma, demo hesaplar var; özellik listesi, mimari ayrıntısı ve diyagramlar Faz 8'de
 - [ ] Kullanıcı rolleri ve yetkiler dokümanı
 - [ ] Use-Case, ER, Class (≥2 abstract class), Sequence diyagramları
 - [ ] Desen açıklamaları (amaç, sınıflar, ilişkiler)
@@ -313,4 +314,6 @@ olarak her kişi ~20–25 puanlık maddeyi sahiplenir. Arayüz (10) ve UML (5) h
   PR'ı başka bir üye inceler. Böylece herkes diğerlerinin kodunu da görmüş olur.
 - Sunumda her üyeye projenin tamamından soru sorulabilir: herkes kendi desenlerini ayrıntılı,
   diğerlerinkini "amaç + sınıflar" düzeyinde anlatabilmeli.
-- README'de her üyenin adı ve GitHub profil linki zorunlu (Faz 8).
+- README'de her üyenin adı ve GitHub profil linki zorunlu.
+- Ekip, görev dağılımı ve yol haritası **README.md'de de** yer alır. Bunlardan biri ya da bir
+  fazın durumu değişirse CLAUDE.md (§10, §14) ve README.md aynı commit'te güncellenir.
