@@ -220,17 +220,17 @@ README.md                     Faz 8
 
 ## 10. Yol haritası (fazlar)
 
-| Faz | İçerik | Durum |
-|---|---|---|
-| 0 | Yönerge analizi, CLAUDE.md, kararların netleşmesi | ✅ |
-| 1 | Maven iskeleti, JavaFX başlangıç penceresi, `DatabaseManager` (Singleton), `schema.sql` + `seed.sql`, `.gitignore`, git init + remote, şema testleri (7) | ✅ commit `49eb7c0`, push edildi |
-| 2 | Model + `User`/`AbstractDao` abstract sınıfları, `UserFactory` + `RoleViewFactory` (Abstract Factory), PBKDF2 şifreleme, `AuthService`, `SessionManager`, demo hesaplar, giriş ekranı, rol bazlı ana ekran (menüde sonraki fazlar için yer tutucular); bağımsız inceleme (workflow) bulguları düzeltildi; 35 test | ✅ (commit edilmedi) |
-| 3 | Personel: bina/oda CRUD + öğrenci CRUD + arama (Strategy) | ⏳ |
-| 4 | Yerleştirme ve oda değişikliği; kapasite + tek aktif yerleşim kuralları; doluluk görünümü | ⏳ |
-| 5 | İzin talepleri: State + Observer; öğrenci ekranları, personel onay/red, tarih aralığında izinliler | ⏳ |
-| 6 | Öğrenci profil/oda arkadaşı ekranları, yetki sınırları, mesajlar, arayüz cilası | ⏳ |
-| 7 | JUnit testleri (iş kuralları, state geçişleri) | ⏳ |
-| 8 | UML (use-case, ER, class, sequence), `docs/design-patterns.md`, README, sunum hazırlığı | ⏳ |
+| Faz | İçerik | Sorumlu | Durum |
+|---|---|---|---|
+| 0 | Yönerge analizi, CLAUDE.md, kararların netleşmesi | Suylakan | ✅ |
+| 1 | Maven iskeleti, JavaFX başlangıç penceresi, `DatabaseManager` (Singleton), `schema.sql` + `seed.sql`, `.gitignore`, git init + remote, şema testleri (7) | Suylakan | ✅ commit `49eb7c0`, push edildi |
+| 2 | Model + `User`/`AbstractDao` abstract sınıfları, `UserFactory` + `RoleViewFactory` (Abstract Factory), PBKDF2 şifreleme, `AuthService`, `SessionManager`, demo hesaplar, giriş ekranı, rol bazlı ana ekran (menüde sonraki fazlar için yer tutucular); bağımsız inceleme (workflow) bulguları düzeltildi; 35 test | Suylakan | ✅ commit `92e01a9`, push edildi |
+| 3 | Personel: bina/oda CRUD + öğrenci CRUD + arama (Strategy) | Enes Karaküp | ⏳ (Faz 5 ile paralel başlayabilir) |
+| 4 | Yerleştirme ve oda değişikliği; kapasite + tek aktif yerleşim kuralları; doluluk görünümü | Enes Karaküp | ⏳ (Faz 3'ten sonra) |
+| 5 | İzin talepleri: State + Observer; öğrenci ekranları, personel onay/red, tarih aralığında izinliler | Muhammed İsmail Darı | ⏳ (Faz 3 ile paralel başlayabilir) |
+| 6 | Öğrenci profil/oda arkadaşı ekranları, yetki sınırları, mesajlar, arayüz cilası | Muhammed İsmail Darı | ⏳ (oda arkadaşı ekranı Faz 4'ten sonra) |
+| 7 | Testler: herkes kendi fazının testlerini o fazda yazar; Faz 7'de eksik iş kuralı / state testleri tamamlanır, tüm paket yeşil, son entegrasyon | Suylakan (koordinasyon) | ⏳ |
+| 8 | UML + doküman: Class diagram + README (Suylakan), ER + Use-Case (Enes), Sequence + `docs/design-patterns.md` (Muhammed); sunum provası | Üçü | ⏳ |
 
 Sequence diagram adayı: **Personelin izin talebini onaylaması**
 (Controller → LeaveRequestService → LeaveRequest/State → LeaveRequestDao → Observer'lar).
@@ -240,7 +240,7 @@ Sequence diagram adayı: **Personelin izin talebini onaylaması**
 1. ~~Platform/teknoloji~~ → JavaFX + SQLite + Maven (onaylandı)
 2. ~~Ek 2 desen~~ → Strategy + Template Method (onaylandı)
 3. ~~Kod dili~~ → İngilizce tanımlayıcı + Türkçe arayüz (onaylandı)
-4. **Açık:** Ekip üyeleri ve GitHub profil linkleri (README'de zorunlu).
+4. ~~Ekip üyeleri, GitHub kullanıcı adları ve görev dağılımı~~ → §14
 5. ~~GitHub deposu~~ → https://github.com/Suylakan/Yazilim-Mimarisi
 
 ## 12. Komutlar
@@ -278,3 +278,39 @@ bastırma bayrağı eklenmedi.
 - [ ] Desen açıklamaları (amaç, sınıflar, ilişkiler)
 - [ ] Sunum: uygulama çalıştırılarak arayüz, işlevler, kod yapısı, DB ilişkileri, desenler anlatılır;
       her ekip üyesi projenin tamamına hâkim olmalı
+
+## 14. Ekip (3 kişi)
+
+| Üye (README'deki ad) | GitHub | Rol |
+|---|---|---|
+| Suylakan | [Suylakan](https://github.com/Suylakan) | Depo sahibi |
+| Enes Karaküp | [EnesKarakup](https://github.com/EnesKarakup) | Collaborator |
+| Muhammed İsmail Darı | [muhammed-ismail-dari](https://github.com/muhammed-ismail-dari) | Collaborator |
+
+### Görev dağılımı (eşit iş yükü)
+
+| Üye | Fazlar (kod + o fazın testleri) | Sunumda sahiplendiği desen / puan maddeleri | Faz 8 dokümanı |
+|---|---|---|---|
+| **Suylakan** | Faz 0–2 ✅ (altyapı, veritabanı, giriş, rol bazlı ana ekran) + Faz 7 (test koordinasyonu, son entegrasyon) | Singleton (5), Factory / Abstract Factory (10), Template Method (5), Abstract class `User` + `AbstractDao` (5) = **25** | Class diagram, README |
+| **Enes Karaküp** | Faz 3 (bina/oda + öğrenci CRUD, arama) + Faz 4 (yerleştirme, oda değişikliği, kapasite + tek aktif yerleşim kuralları, doluluk) | Strategy (5), CRUD (10), veritabanı işlemleri (5), iş kuralları = **20+** | ER diagram, Use-Case diagram |
+| **Muhammed İsmail Darı** | Faz 5 (izin talepleri: öğrenci talebi, personel onay/red, izinli öğrenciler) + Faz 6 (öğrenci profil + oda arkadaşı ekranları, yetki sınırları) | State (10), Observer (10), abstract `LeaveRequestState` = **20+** | Sequence diagram (izin onayı), `docs/design-patterns.md` |
+
+Dengeleme mantığı: Suylakan'ın Faz 0–2'si tamamlandığı için kalan işte en hafif payı (Faz 7 +
+iki doküman) alır; Enes ve Muhammed kalan dört kod fazını ikişer ikişer paylaşır. Puan değeri
+olarak her kişi ~20–25 puanlık maddeyi sahiplenir. Arayüz (10) ve UML (5) herkesin ortak işidir.
+
+**Sıra ve bağımlılıklar:**
+- Faz 3 (Enes) ve Faz 5 (Muhammed) **paralel** başlayabilir: izin talepleri yalnızca Faz 2'de
+  hazır olan öğrenci/oturum altyapısına dayanır.
+- Faz 4, Faz 3'ün oda/öğrenci DAO'larına; Faz 6'nın "Odam / oda arkadaşlarım" ekranı Faz 4'ün
+  yerleştirme verisine bağlıdır.
+- Her üye ekranını yalnızca kendi rol menüsündeki yer tutucuyu değiştirerek ekler
+  (`StaffMenu` / `StudentMenu`); aynı dosyaya iki kişi aynı anda dokunuyorsa önceden konuşulur.
+
+**Çalışma kuralları:**
+- Yönerge: katkılar **GitHub'da takip edilebilir** olmalı → herkes kendi hesabından commit atar.
+- Öneri: her faz ayrı dalda (ör. `faz-3-oda-ogrenci`) geliştirilir ve PR ile `main`'e alınır;
+  PR'ı başka bir üye inceler. Böylece herkes diğerlerinin kodunu da görmüş olur.
+- Sunumda her üyeye projenin tamamından soru sorulabilir: herkes kendi desenlerini ayrıntılı,
+  diğerlerinkini "amaç + sınıflar" düzeyinde anlatabilmeli.
+- README'de her üyenin adı ve GitHub profil linki zorunlu (Faz 8).
