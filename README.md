@@ -15,7 +15,7 @@ yerleştirme ve izin taleplerini yönetebildiği bir Java masaüstü uygulaması
 | Üye | GitHub |
 |---|---|
 | Suylakan | [@Suylakan](https://github.com/Suylakan) |
-| Enes Karaküp | [@EnesKarakup](https://github.com/EnesKarakup) |
+| Enes Karaküp | [@EnesKarakup](https://github.com/AgileFaith07) |
 | Muhammed İsmail Darı | [@muhammed-ismail-dari](https://github.com/muhammed-ismail-dari) |
 
 ## Görev dağılımı
