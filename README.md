@@ -1,3 +1,8 @@
+![Java 21](https://img.shields.io/badge/Java-21-ED8B00?style=flat&logo=openjdk&logoColor=white)
+![JavaFX 21](https://img.shields.io/badge/JavaFX-21-007396?style=flat)
+![Maven](https://img.shields.io/badge/Maven-3.9%2B-C71A36?style=flat&logo=apachemaven&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-3-003B57?style=flat&logo=sqlite&logoColor=white)
+![JUnit 5](https://img.shields.io/badge/JUnit-5-25A162?style=flat&logo=junit5&logoColor=white)
 # Yurt Yönetim Sistemi (PRJ-2)
 
 Kırklareli Üniversitesi Mühendislik Fakültesi, Yazılım Mühendisliği Bölümü —
