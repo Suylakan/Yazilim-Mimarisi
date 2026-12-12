@@ -14,11 +14,10 @@ public class StaffMenu implements RoleMenu {
         return List.of(
                 new NavigationItem("Öğrenciler", () -> new StudentsView().createView()),
                 new NavigationItem("Odalar", () -> new RoomsView().createView()),
-                new NavigationItem("Yerleştirme", () -> Views.placeholder("Yerleştirme",
-                        "Öğrenci yerleştirme ve oda değişikliği ekranı Faz 4'te eklenecek.")),
+                new NavigationItem("Yerleştirme", () -> new PlacementsView().createView()),
                 new NavigationItem("İzin Talepleri", () -> Views.placeholder("İzin Talepleri",
-                        "Bekleyen izin taleplerini onaylama/reddetme ekranı Faz 5'te eklenecek.")),
+                        "Bekleyen izin taleplerini onaylama/reddetme ekranı Aşama 5'te eklenecek.")),
                 new NavigationItem("İzinli Öğrenciler", () -> Views.placeholder("İzinli Öğrenciler",
-                        "Tarih aralığına göre izinli öğrenci listesi Faz 5'te eklenecek.")));
+                        "Tarih aralığına göre izinli öğrenci listesi Aşama 5'te eklenecek.")));
     }
 }

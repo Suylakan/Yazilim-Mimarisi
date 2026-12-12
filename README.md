@@ -11,7 +11,7 @@ Kırklareli Üniversitesi Mühendislik Fakültesi, Yazılım Mühendisliği Böl
 Yurt öğrencilerinin profil, oda ve izin işlemlerini; yurt personelinin ise öğrenci, oda,
 yerleştirme ve izin taleplerini yönetebildiği bir Java masaüstü uygulamasıdır.
 
-> **Proje Durumu:** Geliştirme sürüyor. Aşama 1, 2 ve 3 (altyapı, veritabanı, giriş, rol bazlı ana ekranlar, bina/oda ve öğrenci CRUD, Strategy araması) tamamlandı. Yerleştirme, izin talepleri ve UML dokümantasyonu üzerinde çalışılıyor.
+> **Proje Durumu:** Geliştirme sürüyor. Aşama 1-4 (altyapı, veritabanı, giriş, rol bazlı ana ekranlar, bina/oda ve öğrenci CRUD, Strategy araması, yerleştirme, oda değişikliği ve doluluk takibi) tamamlandı. İzin talepleri, öğrenci ekranları ve UML dokümantasyonu üzerinde çalışılıyor.
 
 ## Ekip Üyeleri (Ekip 15)
 
@@ -54,7 +54,7 @@ Arayüz geliştirme, UML diyagramları ve README dokümantasyonu ekipçe ortak y
 | 1 | Maven/JavaFX iskeleti, SQLite şeması, veritabanı bağlantısı (Singleton) | Harun Berke Öztürk | ✅ Tamamlandı |
 | 2 | Kullanıcı modeli, giriş, oturum, rol bazlı ana ekranlar (Factory, Abstract Factory, Template Method) | Harun Berke Öztürk | ✅ Tamamlandı |
 | 3 | Bina/oda ve öğrenci CRUD, arama (Strategy) | Enes Karaküp | ✅ Tamamlandı |
-| 4 | Yerleştirme, oda değişikliği, kapasite ve aktif yerleşim kuralları, doluluk | Enes Karaküp | ⏳ Devam ediyor |
+| 4 | Yerleştirme, oda değişikliği, kapasite ve aktif yerleşim kuralları, doluluk | Enes Karaküp | ✅ Tamamlandı |
 | 5 | İzin talepleri (State, Observer), onay/red ve izinli öğrenci listesi | Muhammed İsmail Darı | ⏳ Devam ediyor |
 | 6 | Öğrenci profil ve oda arkadaşı ekranları, yetki sınırları | Muhammed İsmail Darı | ⏳ Planlandı |
 | 7 | Eksik testlerin tamamlanması ve son entegrasyon | Harun Berke Öztürk | ⏳ Planlandı |
