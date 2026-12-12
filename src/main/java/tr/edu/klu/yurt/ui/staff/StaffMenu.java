@@ -12,10 +12,8 @@ public class StaffMenu implements RoleMenu {
     @Override
     public List<NavigationItem> getItems() {
         return List.of(
-                new NavigationItem("Öğrenciler", () -> Views.placeholder("Öğrenciler",
-                        "Öğrenci kaydı, listeleme ve arama ekranı Faz 3'te eklenecek.")),
-                new NavigationItem("Odalar", () -> Views.placeholder("Odalar",
-                        "Oda oluşturma, güncelleme ve arama ekranı Faz 3'te eklenecek.")),
+                new NavigationItem("Öğrenciler", () -> new StudentsView().createView()),
+                new NavigationItem("Odalar", () -> new RoomsView().createView()),
                 new NavigationItem("Yerleştirme", () -> Views.placeholder("Yerleştirme",
                         "Öğrenci yerleştirme ve oda değişikliği ekranı Faz 4'te eklenecek.")),
                 new NavigationItem("İzin Talepleri", () -> Views.placeholder("İzin Talepleri",

@@ -11,7 +11,7 @@ Kırklareli Üniversitesi Mühendislik Fakültesi, Yazılım Mühendisliği Böl
 Yurt öğrencilerinin profil, oda ve izin işlemlerini; yurt personelinin ise öğrenci, oda,
 yerleştirme ve izin taleplerini yönetebildiği bir Java masaüstü uygulamasıdır.
 
-> **Proje Durumu:** Geliştirme sürüyor. Aşama 1 ve 2 (altyapı, veritabanı, giriş ve rol bazlı ana ekranlar) tamamlandı. Oda/öğrenci yönetimi, yerleştirme, izin talepleri ve UML dokümantasyonu üzerinde çalışılıyor.
+> **Proje Durumu:** Geliştirme sürüyor. Aşama 1, 2 ve 3 (altyapı, veritabanı, giriş, rol bazlı ana ekranlar, bina/oda ve öğrenci CRUD, Strategy araması) tamamlandı. Yerleştirme, izin talepleri ve UML dokümantasyonu üzerinde çalışılıyor.
 
 ## Ekip Üyeleri (Ekip 15)
 
@@ -53,8 +53,8 @@ Arayüz geliştirme, UML diyagramları ve README dokümantasyonu ekipçe ortak y
 |---|---|---|---|
 | 1 | Maven/JavaFX iskeleti, SQLite şeması, veritabanı bağlantısı (Singleton) | Harun Berke Öztürk | ✅ Tamamlandı |
 | 2 | Kullanıcı modeli, giriş, oturum, rol bazlı ana ekranlar (Factory, Abstract Factory, Template Method) | Harun Berke Öztürk | ✅ Tamamlandı |
-| 3 | Bina/oda ve öğrenci CRUD, arama (Strategy) | Enes Karaküp | ⏳ Devam ediyor |
-| 4 | Yerleştirme, oda değişikliği, kapasite ve aktif yerleşim kuralları, doluluk | Enes Karaküp | ⏳ Planlandı |
+| 3 | Bina/oda ve öğrenci CRUD, arama (Strategy) | Enes Karaküp | ✅ Tamamlandı |
+| 4 | Yerleştirme, oda değişikliği, kapasite ve aktif yerleşim kuralları, doluluk | Enes Karaküp | ⏳ Devam ediyor |
 | 5 | İzin talepleri (State, Observer), onay/red ve izinli öğrenci listesi | Muhammed İsmail Darı | ⏳ Devam ediyor |
 | 6 | Öğrenci profil ve oda arkadaşı ekranları, yetki sınırları | Muhammed İsmail Darı | ⏳ Planlandı |
 | 7 | Eksik testlerin tamamlanması ve son entegrasyon | Harun Berke Öztürk | ⏳ Planlandı |
@@ -80,7 +80,7 @@ Uygulama katmanlı mimariyle geliştirilmektedir:
 | Singleton | ✅ Uygulandı | `DatabaseManager`, `SessionManager` |
 | Factory / Abstract Factory | ✅ Uygulandı | `UserFactory`, `RoleViewFactory` |
 | Template Method | ✅ Uygulandı | `AbstractDao` |
-| Strategy | ⏳ Aşama 3 | Öğrenci ve oda arama kriterleri |
+| Strategy | ✅ Uygulandı | `StudentSearchStrategy`, `RoomSearchStrategy` |
 | State | ⏳ Aşama 5 | İzin talebi durumları (`Beklemede`, `Onaylandı`, `Reddedildi`) |
 | Observer | ⏳ Aşama 5 | İzin talebi güncellemelerinde ilgili ekranların bilgilendirilmesi |
 
