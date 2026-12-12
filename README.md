@@ -4,53 +4,56 @@ Kırklareli Üniversitesi Mühendislik Fakültesi, Yazılım Mühendisliği Böl
 **Yazılım Mimarisi ve Tasarımı** dersi dönem projesi.
 
 Yurt öğrencilerinin profil, oda ve izin işlemlerini; yurt personelinin ise öğrenci, oda,
-yerleştirme ve izin taleplerini yönetebildiği bir Java masaüstü uygulaması.
+yerleştirme ve izin taleplerini yönetebildiği bir Java masaüstü uygulamasıdır.
 
-> **Durum:** Geliştirme sürüyor — Faz 0–2 tamamlandı (altyapı, veritabanı, giriş, rol bazlı
-> ana ekran). Bu README, Faz 8'de mimari açıklaması, UML diyagramları ve tasarım deseni
-> belgeleriyle tamamlanacak.
+> **Proje Durumu:** Geliştirme sürüyor. Aşama 1 ve 2 (altyapı, veritabanı, giriş ve rol bazlı ana ekranlar) tamamlandı. Oda/öğrenci yönetimi, yerleştirme, izin talepleri ve UML dokümantasyonu üzerinde çalışılıyor.
 
-## Ekip
+## Ekip Üyeleri (Ekip 15)
 
-| Üye | GitHub |
+| Ad Soyad | GitHub |
 |---|---|
 | Harun Berke Öztürk | [@Suylakan](https://github.com/Suylakan) |
 | Enes Karaküp | [@AgileFaith07](https://github.com/AgileFaith07) |
 | Muhammed İsmail Darı | [@muhammed-ismail-dari](https://github.com/muhammed-ismail-dari) |
 
-## Görev dağılımı
+## Roller ve Temel Özellikler
 
-| Üye | Fazlar (kod + o fazın testleri) | Sahiplendiği desenler / puan maddeleri | Faz 8 dokümanı |
+### Öğrenci
+- Kullanıcı adı, e-posta veya öğrenci numarası ve şifre ile giriş yapma
+- Kendi profil bilgilerini (telefon, e-posta, adres vb.) görüntüleme ve güncelleme
+- Kaldığı yurt, oda numarası, oda kapasitesi ve yalnızca kendi oda arkadaşlarının temel bilgilerini görme
+- İzin talebi oluşturma; taleplerinin durumunu (`Beklemede`, `Onaylandı`, `Reddedildi`), personel açıklamasını ve geçmiş izinlerini listeleme
+
+### Yurt Personeli
+- Sisteme giriş yapma
+- Öğrenci kaydı oluşturma, güncelleme, silme, listeleme; ad, soyad, öğrenci no veya oda numarasına göre arama
+- Öğrenci detaylarını ve öğrencinin izin geçmişini görüntüleme
+- Bina ve oda oluşturma, güncelleme, silme, listeleme; oda numarası veya bina bilgisine göre arama
+- Öğrencileri odalara yerleştirme, oda değişikliği yapma, kapasite ve aktif yerleşim kurallarını denetleme, oda doluluk bilgilerini görme
+- Bekleyen izin taleplerini inceleyip isteğe bağlı açıklama ile onaylama veya reddetme; belirli tarih aralığında izinli öğrencileri listeleme
+
+## Görev Dağılımı
+
+| Üye | Aşamalar (Kod + Testler) | Sorumlu Olduğu Desenler ve Konular | Aşama 8 Dokümanı |
 |---|---|---|---|
-| **Suylakan** | Faz 0–2 ✅ (altyapı, veritabanı, giriş, rol bazlı ana ekran) + Faz 7 (test koordinasyonu, son entegrasyon) | Singleton, Factory / Abstract Factory, Template Method, Abstract class (`User`, `AbstractDao`) | Class diagram, README |
-| **Enes Karaküp** | Faz 3 (bina/oda + öğrenci CRUD, arama) + Faz 4 (yerleştirme, oda değişikliği, kapasite ve tek aktif yerleşim kuralları, doluluk) | Strategy, CRUD, veritabanı işlemleri, iş kuralları | ER diagram, Use-Case diagram |
-| **Muhammed İsmail Darı** | Faz 5 (izin talepleri: öğrenci talebi, personel onay/red, izinli öğrenciler) + Faz 6 (öğrenci profil ve oda arkadaşı ekranları, yetki sınırları) | State, Observer, abstract `LeaveRequestState` | Sequence diagram, tasarım deseni dokümanı |
+| **Harun Berke Öztürk** | Aşama 1–2 (altyapı, veritabanı, giriş, rol bazlı ana ekran) + Aşama 7 (test koordinasyonu, son entegrasyon) | Singleton, Factory / Abstract Factory, Template Method, Abstract class (`User`, `AbstractDao`) | Class diagram |
+| **Enes Karaküp** | Aşama 3 (bina/oda + öğrenci CRUD, arama) + Aşama 4 (yerleştirme, oda değişikliği, kapasite ve tek aktif yerleşim kuralları, doluluk) | Strategy, CRUD, veritabanı işlemleri, iş kuralları | ER diagram, Use-Case diagram |
+| **Muhammed İsmail Darı** | Aşama 5 (izin talepleri: öğrenci talebi, personel onay/red, izinli öğrenciler) + Aşama 6 (öğrenci profil ve oda arkadaşı ekranları, yetki sınırları) | State, Observer, abstract `LeaveRequestState` | Sequence diagram, tasarım deseni dokümanı |
 
-Suylakan'ın Faz 0–2'si tamamlandığı için kalan işte en hafif pay ona düşer; kalan dört kod
-fazı Enes ve Muhammed arasında ikişer ikişer paylaşılır. Arayüz ve UML herkesin ortak işidir.
+Arayüz geliştirme, UML diyagramları ve README dokümantasyonu ekipçe ortak yürütülmektedir.
 
 ### Yol haritası
 
-| Faz | İçerik | Sorumlu | Durum |
+| Aşama | İçerik | Sorumlu | Durum |
 |---|---|---|---|
-| 0 | Yönerge analizi, proje planı | Suylakan | ✅ |
-| 1 | Maven/JavaFX iskeleti, SQLite şeması, veritabanı bağlantısı (Singleton) | Suylakan | ✅ |
-| 2 | Kullanıcı modeli, giriş, oturum, rol bazlı ana ekran (Factory, Abstract Factory, Template Method) | Suylakan | ✅ |
-| 3 | Bina/oda ve öğrenci CRUD, arama (Strategy) | Enes Karaküp | ⏳ Faz 5 ile paralel başlayabilir |
-| 4 | Yerleştirme, oda değişikliği, kapasite kuralları, doluluk | Enes Karaküp | ⏳ Faz 3'ten sonra |
-| 5 | İzin talepleri (State + Observer) | Muhammed İsmail Darı | ⏳ Faz 3 ile paralel başlayabilir |
-| 6 | Öğrenci profil ve oda arkadaşı ekranları, yetki sınırları | Muhammed İsmail Darı | ⏳ Oda ekranı Faz 4'ten sonra |
-| 7 | Eksik testlerin tamamlanması, son entegrasyon | Suylakan | ⏳ |
-| 8 | UML diyagramları, desen dokümanı, README, sunum provası | Üçü | ⏳ |
-
-### Çalışma kuralları
-
-- Herkes **kendi GitHub hesabından** commit atar (katkılar GitHub'da takip edilebilir olmalı).
-- Her faz ayrı bir dalda geliştirilir (ör. `faz-3-oda-ogrenci`) ve PR ile `main`'e alınır;
-  PR'ı başka bir ekip üyesi inceler.
-- Yeni ekranlar ilgili rol menüsündeki yer tutucu değiştirilerek eklenir
-  (`ui/staff/StaffMenu`, `ui/student/StudentMenu`).
-- Ayrıntılı kurallar, gereksinim listesi ve desen planı: [CLAUDE.md](CLAUDE.md).
+| 1 | Maven/JavaFX iskeleti, SQLite şeması, veritabanı bağlantısı (Singleton) | Harun Berke Öztürk | ✅ Tamamlandı |
+| 2 | Kullanıcı modeli, giriş, oturum, rol bazlı ana ekranlar (Factory, Abstract Factory, Template Method) | Harun Berke Öztürk | ✅ Tamamlandı |
+| 3 | Bina/oda ve öğrenci CRUD, arama (Strategy) | Enes Karaküp | ⏳ Devam ediyor |
+| 4 | Yerleştirme, oda değişikliği, kapasite ve aktif yerleşim kuralları, doluluk | Enes Karaküp | ⏳ Planlandı |
+| 5 | İzin talepleri (State, Observer), onay/red ve izinli öğrenci listesi | Muhammed İsmail Darı | ⏳ Devam ediyor |
+| 6 | Öğrenci profil ve oda arkadaşı ekranları, yetki sınırları | Muhammed İsmail Darı | ⏳ Planlandı |
+| 7 | Eksik testlerin tamamlanması ve son entegrasyon | Harun Berke Öztürk | ⏳ Planlandı |
+| 8 | UML diyagramları, tasarım deseni dokümanı, README, sunum hazırlığı | Tüm ekip | ⏳ Planlandı |
 
 ## Kullanılan teknolojiler
 
@@ -62,7 +65,21 @@ fazı Enes ve Muhammed arasında ikişer ikişer paylaşılır. Arayüz ve UML h
 | Veritabanı | SQLite (ilişkisel, `sqlite-jdbc` ile saf JDBC) |
 | Test | JUnit 5 |
 
-Mimari katmanlıdır: `arayüz (JavaFX controller) → servis (iş kuralları) → DAO (JDBC) → SQLite`.
+Uygulama katmanlı mimariyle geliştirilmektedir:
+`Arayüz (JavaFX Controller) -> Servis (İş Kuralları) -> DAO (JDBC) -> SQLite`
+
+## Tasarım desenleri (özet)
+
+| Desen | Durum | Projedeki Yeri |
+|---|---|---|
+| Singleton | ✅ Uygulandı | `DatabaseManager`, `SessionManager` |
+| Factory / Abstract Factory | ✅ Uygulandı | `UserFactory`, `RoleViewFactory` |
+| Template Method | ✅ Uygulandı | `AbstractDao` |
+| Strategy | ⏳ Aşama 3 | Öğrenci ve oda arama kriterleri |
+| State | ⏳ Aşama 5 | İzin talebi durumları (`Beklemede`, `Onaylandı`, `Reddedildi`) |
+| Observer | ⏳ Aşama 5 | İzin talebi güncellemelerinde ilgili ekranların bilgilendirilmesi |
+
+Her desenin amacı, kullanıldığı sınıflar ve çözdüğü problem Aşama 8'de ayrı bir dokümanda detaylandırılacaktır.
 
 ## Kurulum ve çalıştırma
 
@@ -84,23 +101,16 @@ mvn test            # testleri çalıştırır
 
 ### Demo hesaplar
 
+Giriş; kullanıcı adı, e-posta veya öğrenci numarasıyla yapılabilir.
+
 | Rol | Kullanıcı adı | Öğrenci no | Şifre |
 |---|---|---|---|
 | Personel | `personel` | — | `Personel123` |
 | Öğrenci | `ogrenci1` … `ogrenci4` | 2024010001 … 2024010004 | `Ogrenci123` |
 
-Giriş; kullanıcı adı, e-posta veya öğrenci numarasıyla yapılabilir.
+### Çalışma Kuralları
 
-## Tasarım desenleri (özet)
-
-| Desen | Durum | Projedeki yeri |
-|---|---|---|
-| Singleton | ✅ | `DatabaseManager`, `SessionManager` |
-| Factory / Abstract Factory | ✅ | `UserFactory`; rol bazlı ekranlar için `RoleViewFactory` |
-| Template Method (ekip seçimi) | ✅ | `AbstractDao` |
-| Strategy (ekip seçimi) | Faz 3 | Öğrenci / oda arama kriterleri |
-| State | Faz 5 | İzin talebi durumları (Beklemede, Onaylandı, Reddedildi) |
-| Observer | Faz 5 | İzin talebi olaylarında ekranların bilgilendirilmesi |
-
-Her desenin amacı, kullanıldığı sınıflar ve çözdüğü problem Faz 8'de ayrı bir dokümanda
-açıklanacak.
+- Her ekip üyesi **kendi GitHub hesabından** commit atar.
+- Her aşama ayrı bir branch üzerinde geliştirilir (ör. `asama-3-oda-ogrenci`) ve Pull Request ile `main` dalına alınır; PR başka bir ekip üyesi tarafından incelenir.
+- Yeni ekranlar ilgili rol menüsündeki yer tutucular değiştirilerek eklenir (`ui/staff/StaffMenu`, `ui/student/StudentMenu`).
+- Ayrıntılı kurallar, gereksinim listesi ve desen planı: [CLAUDE.md](CLAUDE.md).
