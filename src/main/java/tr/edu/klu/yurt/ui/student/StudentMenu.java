@@ -16,7 +16,6 @@ public class StudentMenu implements RoleMenu {
                         "Profil bilgilerini görüntüleme ve güncelleme ekranı Faz 6'da eklenecek.")),
                 new NavigationItem("Odam", () -> Views.placeholder("Odam",
                         "Oda ve oda arkadaşı bilgileri ekranı Faz 6'da eklenecek.")),
-                new NavigationItem("İzin Taleplerim", () -> Views.placeholder("İzin Taleplerim",
-                        "İzin talebi oluşturma ve takip ekranı Faz 5'te eklenecek.")));
+                new NavigationItem("İzin Taleplerim", () -> new MyLeaveRequestsView().createView()));
     }
 }
