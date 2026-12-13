@@ -3,6 +3,7 @@
 ![Maven](https://img.shields.io/badge/Maven-3.9%2B-C71A36?style=flat&logo=apachemaven&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-3-003B57?style=flat&logo=sqlite&logoColor=white)
 ![JUnit 5](https://img.shields.io/badge/JUnit-5-25A162?style=flat&logo=junit5&logoColor=white)
+![draw.io](https://img.shields.io/badge/draw.io-UML%20%26%20ER-F08705?style=flat&logo=diagramsdotnet&logoColor=white)
 # Yurt Yönetim Sistemi (PRJ-2)
 
 Kırklareli Üniversitesi Mühendislik Fakültesi, Yazılım Mühendisliği Bölümü —
@@ -11,7 +12,7 @@ Kırklareli Üniversitesi Mühendislik Fakültesi, Yazılım Mühendisliği Böl
 Yurt öğrencilerinin profil, oda ve izin işlemlerini; yurt personelinin ise öğrenci, oda,
 yerleştirme ve izin taleplerini yönetebildiği bir Java masaüstü uygulamasıdır.
 
-> **Proje Durumu:** Geliştirme sürüyor. Aşama 1-5 (altyapı, veritabanı, giriş, rol bazlı ana ekranlar, bina/oda ve öğrenci CRUD, Strategy araması, yerleştirme, oda değişikliği, doluluk takibi, izin talepleri, State/Observer desenleri ve izinli öğrenci listesi) tamamlandı. Öğrenci profil/oda ekranları ve UML dokümantasyonu üzerinde çalışılıyor.
+> **Proje Durumu:** Geliştirme sürüyor. Aşama 1–6 (altyapı, veritabanı, giriş, rol bazlı ana ekranlar, bina/oda ve öğrenci CRUD, Strategy araması, yerleştirme, oda değişikliği, doluluk takibi, izin talepleri, State/Observer desenleri, öğrenci profil/şifre ve oda/oda arkadaşı ekranları) tamamlandı. Son test/entegrasyon ve UML dokümantasyonu üzerinde çalışılıyor.
 
 ## Ekip Üyeleri (Ekip 15)
 
@@ -25,8 +26,8 @@ yerleştirme ve izin taleplerini yönetebildiği bir Java masaüstü uygulaması
 
 ### Öğrenci
 - Kullanıcı adı, e-posta veya öğrenci numarası ve şifre ile giriş yapma
-- Kendi profil bilgilerini (telefon, e-posta, adres vb.) görüntüleme ve güncelleme
-- Kaldığı yurt, oda numarası, oda kapasitesi ve yalnızca kendi oda arkadaşlarının temel bilgilerini görme
+- Kendi profil bilgilerini (e-posta, telefon, adres) görüntüleme, güncelleme ve mevcut şifre doğrulamalı şifre değiştirme
+- Kaldığı yurt, oda numarası, oda kapasitesi/özellikleri ve yalnızca kendi oda arkadaşlarının izin verilen temel bilgilerini (ad-soyad, yerleşim tarihi) görme
 - İzin talebi oluşturma, bekleyen talebini iptal etme; taleplerinin durumunu (`Beklemede`, `Onaylandı`, `Reddedildi`, `İptal Edildi`), personel açıklamasını ve geçmiş izinlerini listeleme
 
 ### Yurt Personeli
@@ -56,7 +57,7 @@ Arayüz geliştirme, UML diyagramları ve README dokümantasyonu ekipçe ortak y
 | 3 | Bina/oda ve öğrenci CRUD, arama (Strategy) | Enes Karaküp | ✅ Tamamlandı |
 | 4 | Yerleştirme, oda değişikliği, kapasite ve aktif yerleşim kuralları, doluluk | Enes Karaküp | ✅ Tamamlandı |
 | 5 | İzin talepleri (State, Observer), iptal/onay/red ve izinli öğrenci listesi | Muhammed İsmail Darı | ✅ Tamamlandı |
-| 6 | Öğrenci profil ve oda arkadaşı ekranları, yetki sınırları | Muhammed İsmail Darı | ⏳ Devam ediyor |
+| 6 | Öğrenci profil/şifre ve oda arkadaşı ekranları, yetki sınırları | Muhammed İsmail Darı | ✅ Tamamlandı |
 | 7 | Eksik testlerin tamamlanması ve son entegrasyon | Harun Berke Öztürk | ⏳ Planlandı |
 | 8 | UML diyagramları, tasarım deseni dokümanı, README, sunum hazırlığı | Tüm ekip | ⏳ Devam ediyor |
 
