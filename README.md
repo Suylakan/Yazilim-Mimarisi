@@ -11,7 +11,7 @@ Kırklareli Üniversitesi Mühendislik Fakültesi, Yazılım Mühendisliği Böl
 Yurt öğrencilerinin profil, oda ve izin işlemlerini; yurt personelinin ise öğrenci, oda,
 yerleştirme ve izin taleplerini yönetebildiği bir Java masaüstü uygulamasıdır.
 
-> **Proje Durumu:** Geliştirme sürüyor. Aşama 1-4 (altyapı, veritabanı, giriş, rol bazlı ana ekranlar, bina/oda ve öğrenci CRUD, Strategy araması, yerleştirme, oda değişikliği ve doluluk takibi) tamamlandı. İzin talepleri, öğrenci ekranları ve UML dokümantasyonu üzerinde çalışılıyor.
+> **Proje Durumu:** Geliştirme sürüyor. Aşama 1-5 (altyapı, veritabanı, giriş, rol bazlı ana ekranlar, bina/oda ve öğrenci CRUD, Strategy araması, yerleştirme, oda değişikliği, doluluk takibi, izin talepleri, State/Observer desenleri ve izinli öğrenci listesi) tamamlandı. Öğrenci profil/oda ekranları ve UML dokümantasyonu üzerinde çalışılıyor.
 
 ## Ekip Üyeleri (Ekip 15)
 
@@ -27,7 +27,7 @@ yerleştirme ve izin taleplerini yönetebildiği bir Java masaüstü uygulaması
 - Kullanıcı adı, e-posta veya öğrenci numarası ve şifre ile giriş yapma
 - Kendi profil bilgilerini (telefon, e-posta, adres vb.) görüntüleme ve güncelleme
 - Kaldığı yurt, oda numarası, oda kapasitesi ve yalnızca kendi oda arkadaşlarının temel bilgilerini görme
-- İzin talebi oluşturma; taleplerinin durumunu (`Beklemede`, `Onaylandı`, `Reddedildi`), personel açıklamasını ve geçmiş izinlerini listeleme
+- İzin talebi oluşturma, bekleyen talebini iptal etme; taleplerinin durumunu (`Beklemede`, `Onaylandı`, `Reddedildi`, `İptal Edildi`), personel açıklamasını ve geçmiş izinlerini listeleme
 
 ### Yurt Personeli
 - Sisteme giriş yapma
@@ -55,7 +55,7 @@ Arayüz geliştirme, UML diyagramları ve README dokümantasyonu ekipçe ortak y
 | 2 | Kullanıcı modeli, giriş, oturum, rol bazlı ana ekranlar (Factory, Abstract Factory, Template Method) | Harun Berke Öztürk | ✅ Tamamlandı |
 | 3 | Bina/oda ve öğrenci CRUD, arama (Strategy) | Enes Karaküp | ✅ Tamamlandı |
 | 4 | Yerleştirme, oda değişikliği, kapasite ve aktif yerleşim kuralları, doluluk | Enes Karaküp | ✅ Tamamlandı |
-| 5 | İzin talepleri (State, Observer), onay/red ve izinli öğrenci listesi | Muhammed İsmail Darı | ⏳ Devam ediyor |
+| 5 | İzin talepleri (State, Observer), iptal/onay/red ve izinli öğrenci listesi | Muhammed İsmail Darı | ✅ Tamamlandı |
 | 6 | Öğrenci profil ve oda arkadaşı ekranları, yetki sınırları | Muhammed İsmail Darı | ⏳ Planlandı |
 | 7 | Eksik testlerin tamamlanması ve son entegrasyon | Harun Berke Öztürk | ⏳ Planlandı |
 | 8 | UML diyagramları, tasarım deseni dokümanı, README, sunum hazırlığı | Tüm ekip | ⏳ Planlandı |
@@ -81,8 +81,8 @@ Uygulama katmanlı mimariyle geliştirilmektedir:
 | Factory / Abstract Factory | ✅ Uygulandı | `UserFactory`, `RoleViewFactory` |
 | Template Method | ✅ Uygulandı | `AbstractDao` |
 | Strategy | ✅ Uygulandı | `StudentSearchStrategy`, `RoomSearchStrategy` |
-| State | ⏳ Aşama 5 | İzin talebi durumları (`Beklemede`, `Onaylandı`, `Reddedildi`) |
-| Observer | ⏳ Aşama 5 | İzin talebi güncellemelerinde ilgili ekranların bilgilendirilmesi |
+| State | ✅ Uygulandı | `LeaveRequest`, `LeaveRequestState` (`PendingState`, `ApprovedState`, `RejectedState`, `CancelledState`) |
+| Observer | ✅ Uygulandı | `LeaveRequestObserver`, `LeaveRequestEventPublisher`, `LeaveRequestEvent` ve izin ekranları |
 
 Her desenin amacı, kullanıldığı sınıflar ve çözdüğü problem Aşama 8'de ayrı bir dokümanda detaylandırılacaktır.
 

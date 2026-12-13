@@ -35,6 +35,7 @@ public record LeaveSummary(
             case "PENDING" -> "Beklemede";
             case "APPROVED" -> "Onaylandı";
             case "REJECTED" -> "Reddedildi";
+            case "CANCELLED" -> "İptal Edildi";
             default -> status;
         };
     }
