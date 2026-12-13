@@ -1,0 +1,100 @@
+@startuml sequence-diagram
+title Sequence Diyagramı — Personelin İzin Talebini Onaylaması (PRJ-2)
+
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+
+skinparam participant {
+    BackgroundColor #EEF4FB
+    BorderColor #1F3A5F
+    FontColor #1F3A5F
+}
+skinparam actor {
+    BackgroundColor #FDECEA
+    BorderColor #B3261E
+    FontColor #1F3A5F
+}
+
+actor "Yurt Personeli" as Staff
+participant "LeaveRequestsView\n<<UI / Observer>>" as View
+participant "LeaveRequestService\n<<Service>>" as Service
+participant "SessionManager\n<<Singleton>>" as Session
+participant "LeaveRequestDao\n<<AbstractDao>>" as Dao
+participant "LeaveRequest\n<<State Context>>" as Request
+participant "LeaveRequestState\n<<PendingState>>" as State
+participant "LeaveRequestEventPublisher\n<<Observer Subject>>" as Publisher
+participant "Gözlemciler\n<<LeaveRequestObserver>>" as Observers
+
+Staff -> View : Bekleyen talebi seç, not gir, "Onayla"
+activate View
+View -> Service : approveRequest(requestId, staffNote)
+activate Service
+
+Service -> Session : requireRole(Role.STAFF)
+activate Session
+Session --> Service : staff : User
+deactivate Session
+
+Service -> Service : validateStaffNote(staffNote)
+
+group transaction [connections.inTransaction(conn)]
+    Service -> Dao : findById(conn, requestId)
+    activate Dao
+    Dao --> Service : request : LeaveRequest (PendingState)
+    deactivate Dao
+
+    Service -> Request : approve(staff.getId(), staffNote, now)
+    activate Request
+    Request -> State : approve(this, staffId, staffNote, now)
+    activate State
+
+    alt Talep beklemede (state = PendingState)
+        State -> Request : applyTransition(ApprovedState, staffId, note, now)
+        State --> Request : ok
+        deactivate State
+        Request --> Service : durum = APPROVED
+        deactivate Request
+
+        Service -> Dao : updateDecision(conn, request)\n[WHERE id = ? AND status = 'PENDING']
+        activate Dao
+        Dao --> Service : true (1 satır güncellendi)
+        deactivate Dao
+
+        Service -> Dao : findById(conn, requestId)
+        activate Dao
+        Dao --> Service : updated : LeaveRequest
+        deactivate Dao
+        note over Service, Dao : Transaction COMMIT edilir
+    else Talep zaten sonuçlanmış (Approved / Rejected / Cancelled)
+        State --> Request : throw ValidationException
+        Request --> Service : ValidationException
+        note over Service, Dao : Transaction ROLLBACK edilir (olay yayınlanmaz)
+        Service --> View : ValidationException
+        View --> Staff : Hata mesajı göster (showError)
+    end
+end
+
+note over Service, Publisher : Yalnızca COMMIT başarılıysa olay yayınlanır
+Service -> Publisher : publish(LeaveRequestEvent(APPROVED, updated))
+activate Publisher
+
+loop Her kayıtlı gözlemci için
+    Publisher -> Observers : onLeaveRequestEvent(event)
+    activate Observers
+    note right of Observers : Platform.runLater():\n• LeaveRequestsView (sayaç & tablolar)\n• OnLeaveStudentsView (izinli listesi)\n• MyLeaveRequestsView (öğrenci ekranı)
+    Observers --> Publisher : güncellendi
+    deactivate Observers
+end
+deactivate Publisher
+
+Service --> View : updated : LeaveRequest
+deactivate Service
+
+View --> Staff : "Talep 'Onaylandı' olarak güncellendi" (showInfo)
+deactivate View
+
+@enduml
