@@ -64,7 +64,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS ux_placements_one_active
 
 CREATE INDEX IF NOT EXISTS ix_placements_room ON placements (room_id);
 
--- İzin talepleri. Durumlar: PENDING (Beklemede), APPROVED (Onaylandı), REJECTED (Reddedildi).
+-- İzin talepleri. Durumlar: PENDING (Beklemede), APPROVED (Onaylandı), REJECTED (Reddedildi), CANCELLED (İptal Edildi).
 CREATE TABLE IF NOT EXISTS leave_requests (
     id         INTEGER PRIMARY KEY AUTOINCREMENT,
     student_id INTEGER NOT NULL REFERENCES students (user_id) ON DELETE CASCADE,
@@ -72,7 +72,7 @@ CREATE TABLE IF NOT EXISTS leave_requests (
     end_date   TEXT    NOT NULL,
     reason     TEXT    NOT NULL CHECK (length(trim(reason)) > 0),
     status     TEXT    NOT NULL DEFAULT 'PENDING'
-                       CHECK (status IN ('PENDING', 'APPROVED', 'REJECTED')),
+                       CHECK (status IN ('PENDING', 'APPROVED', 'REJECTED', 'CANCELLED')),
     staff_note TEXT,
     decided_by INTEGER REFERENCES staff (user_id) ON DELETE SET NULL,
     created_at TEXT    NOT NULL DEFAULT (datetime('now', 'localtime')),

@@ -23,7 +23,7 @@ import java.util.List;
  */
 final class SchemaInitializer {
 
-    static final int SCHEMA_VERSION = 1;
+    static final int SCHEMA_VERSION = 2;
 
     private static final String SCHEMA_SCRIPT = "/db/schema.sql";
     private static final String SEED_SCRIPT = "/db/seed.sql";
