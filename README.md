@@ -1,10 +1,10 @@
+# Yurt Yönetim Sistemi (PRJ-2)
 ![Java 21](https://img.shields.io/badge/Java-21-ED8B00?style=flat&logo=openjdk&logoColor=white)
 ![JavaFX 21](https://img.shields.io/badge/JavaFX-21-007396?style=flat)
 ![Maven](https://img.shields.io/badge/Maven-3.9%2B-C71A36?style=flat&logo=apachemaven&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-3-003B57?style=flat&logo=sqlite&logoColor=white)
 ![JUnit 5](https://img.shields.io/badge/JUnit-5-25A162?style=flat&logo=junit5&logoColor=white)
 ![draw.io](https://img.shields.io/badge/draw.io-UML%20%26%20ER-F08705?style=flat&logo=diagramsdotnet&logoColor=white)
-# Yurt Yönetim Sistemi (PRJ-2)
 
 Kırklareli Üniversitesi Mühendislik Fakültesi, Yazılım Mühendisliği Bölümü —
 **Yazılım Mimarisi ve Tasarımı** dersi dönem projesi.
@@ -58,7 +58,7 @@ Arayüz geliştirme, UML diyagramları ve README dokümantasyonu ekipçe ortak y
 | 4 | Yerleştirme, oda değişikliği, kapasite ve aktif yerleşim kuralları, doluluk | Enes Karaküp | ✅ Tamamlandı |
 | 5 | İzin talepleri (State, Observer), iptal/onay/red ve izinli öğrenci listesi | Muhammed İsmail Darı | ✅ Tamamlandı |
 | 6 | Öğrenci profil/şifre ve oda arkadaşı ekranları, yetki sınırları | Muhammed İsmail Darı | ✅ Tamamlandı |
-| 7 | Eksik testlerin tamamlanması ve son entegrasyon | Harun Berke Öztürk | ⏳ Planlandı |
+| 7 | Eksik testlerin tamamlanması ve son entegrasyon | Harun Berke Öztürk | ⏳ Devam ediyor |
 | 8 | UML diyagramları, tasarım deseni dokümanı, README, sunum hazırlığı | Tüm ekip | ⏳ Devam ediyor |
 
 ## Kullanılan teknolojiler
