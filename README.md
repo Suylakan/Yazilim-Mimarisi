@@ -56,7 +56,7 @@ Arayüz geliştirme, UML diyagramları ve README dokümantasyonu ekipçe ortak y
 | 3 | Bina/oda ve öğrenci CRUD, arama (Strategy) | Enes Karaküp | ✅ Tamamlandı |
 | 4 | Yerleştirme, oda değişikliği, kapasite ve aktif yerleşim kuralları, doluluk | Enes Karaküp | ✅ Tamamlandı |
 | 5 | İzin talepleri (State, Observer), iptal/onay/red ve izinli öğrenci listesi | Muhammed İsmail Darı | ✅ Tamamlandı |
-| 6 | Öğrenci profil ve oda arkadaşı ekranları, yetki sınırları | Muhammed İsmail Darı | ⏳ Planlandı |
+| 6 | Öğrenci profil ve oda arkadaşı ekranları, yetki sınırları | Muhammed İsmail Darı | ⏳ Devam Ediyor |
 | 7 | Eksik testlerin tamamlanması ve son entegrasyon | Harun Berke Öztürk | ⏳ Planlandı |
 | 8 | UML diyagramları, tasarım deseni dokümanı, README, sunum hazırlığı | Tüm ekip | ⏳ Planlandı |
 
