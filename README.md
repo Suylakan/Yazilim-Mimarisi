@@ -42,7 +42,7 @@ yerleştirme ve izin taleplerini yönetebildiği bir Java masaüstü uygulaması
 | Üye | Aşamalar (Kod + Testler) | Sorumlu Olduğu Desenler ve Konular | Aşama 8 Dokümanı |
 |---|---|---|---|
 | **Harun Berke Öztürk** | Aşama 1–2 (altyapı, veritabanı, giriş, rol bazlı ana ekran) + Aşama 7 (test koordinasyonu, son entegrasyon) | Singleton, Factory / Abstract Factory, Template Method, Abstract class (`User`, `AbstractDao`) | Class diagram |
-| **Enes Karaküp** | Aşama 3 (bina/oda + öğrenci CRUD, arama) + Aşama 4 (yerleştirme, oda değişikliği, kapasite ve tek aktif yerleşim kuralları, doluluk) | Strategy, CRUD, veritabanı işlemleri, iş kuralları | ER diagram, Use-Case diagram |
+| **Enes Karaküp** | Aşama 3 (bina/oda + öğrenci CRUD, arama) + Aşama 4 (yerleştirme, oda değişikliği, kapasite ve tek aktif yerleşim kuralları, doluluk) | Strategy, CRUD, veritabanı işlemleri, iş kuralları | ER diagram, Veritabanı şeması, Use-Case diagram |
 | **Muhammed İsmail Darı** | Aşama 5 (izin talepleri: öğrenci talebi, personel onay/red, izinli öğrenciler) + Aşama 6 (öğrenci profil ve oda arkadaşı ekranları, yetki sınırları) | State, Observer, abstract `LeaveRequestState` | Sequence diagram, tasarım deseni dokümanı |
 
 Arayüz geliştirme, UML diyagramları ve README dokümantasyonu ekipçe ortak yürütülmektedir.
@@ -56,9 +56,9 @@ Arayüz geliştirme, UML diyagramları ve README dokümantasyonu ekipçe ortak y
 | 3 | Bina/oda ve öğrenci CRUD, arama (Strategy) | Enes Karaküp | ✅ Tamamlandı |
 | 4 | Yerleştirme, oda değişikliği, kapasite ve aktif yerleşim kuralları, doluluk | Enes Karaküp | ✅ Tamamlandı |
 | 5 | İzin talepleri (State, Observer), iptal/onay/red ve izinli öğrenci listesi | Muhammed İsmail Darı | ✅ Tamamlandı |
-| 6 | Öğrenci profil ve oda arkadaşı ekranları, yetki sınırları | Muhammed İsmail Darı | ⏳ Planlandı |
+| 6 | Öğrenci profil ve oda arkadaşı ekranları, yetki sınırları | Muhammed İsmail Darı | ⏳ Devam ediyor |
 | 7 | Eksik testlerin tamamlanması ve son entegrasyon | Harun Berke Öztürk | ⏳ Planlandı |
-| 8 | UML diyagramları, tasarım deseni dokümanı, README, sunum hazırlığı | Tüm ekip | ⏳ Planlandı |
+| 8 | UML diyagramları, tasarım deseni dokümanı, README, sunum hazırlığı | Tüm ekip | ⏳ Devam ediyor |
 
 ## Kullanılan teknolojiler
 
@@ -85,6 +85,37 @@ Uygulama katmanlı mimariyle geliştirilmektedir:
 | Observer | ✅ Uygulandı | `LeaveRequestObserver`, `LeaveRequestEventPublisher`, `LeaveRequestEvent` ve izin ekranları |
 
 Her desenin amacı, kullanıldığı sınıflar ve çözdüğü problem Aşama 8'de ayrı bir dokümanda detaylandırılacaktır.
+
+## UML diyagramları ve veritabanı şeması
+
+| Diyagram | Durum | Sorumlu | Dosya |
+|---|---|---|---|
+| Class Diyagramı | ⏳ Devam ediyor | Harun Berke Öztürk | — |
+| ER Diyagramı (Kavramsal) | ✅ Hazır | Enes Karaküp | [er-diagram.png](docs/uml/er-diagram.png) |
+| Veritabanı Şeması (İlişkisel) | ✅ Hazır | Enes Karaküp | [database-schema.png](docs/uml/database-schema.png) |
+| Use-Case Diyagramı | ✅ Hazır | Enes Karaküp | [use-case.png](docs/uml/use-case.png) |
+| Sequence Diyagramı | ⏳ Devam ediyor | Muhammed İsmail Darı | — |
+
+<details>
+<summary>ER Diyagramı önizlemesi</summary>
+
+![ER Diyagramı](docs/uml/er-diagram.png)
+
+</details>
+
+<details>
+<summary>Veritabanı Şeması önizlemesi</summary>
+
+![Veritabanı Şeması](docs/uml/database-schema.png)
+
+</details>
+
+<details>
+<summary>Use-Case Diyagramı önizlemesi</summary>
+
+![Use-Case Diyagramı](docs/uml/use-case.png)
+
+</details>
 
 ## Kurulum ve çalıştırma
 
