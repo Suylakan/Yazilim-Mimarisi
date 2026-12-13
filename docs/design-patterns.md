@@ -1,6 +1,6 @@
 # Tasarım Desenleri ve Soyut Sınıf Dokümantasyonu — PRJ-2 Yurt Yönetim Sistemi
 
-Bu doküman, **Kırklareli Üniversitesi Mühendislik Fakültesi Yazılım Mühendisliği Bölümü — Yazılım Mimarisi ve Tasarımı** dersi kapsamında geliştirilen **PRJ-2 Yurt Yönetim Sistemi** uygulamasında kullanılan tasarım desenlerini ve soyut sınıfları (`abstract class`) yönergenin §5.2, §5.3, §5.4 ve §5.5 maddeleri doğrultusunda açıklamaktadır.
+Bu doküman, **Kırklareli Üniversitesi Mühendislik Fakültesi Yazılım Mühendisliği Bölümü — Yazılım Mimarisi ve Tasarımı** dersi kapsamında geliştirilen **PRJ-2 Yurt Yönetim Sistemi** uygulamasında kullanılan tasarım desenlerini ve soyut sınıfları (`abstract class`) yönergenin 5.2, 5.3, 5.4 ve 5.5 maddeleri doğrultusunda açıklamaktadır.
 
 Uygulama katmanlı mimariyle geliştirilmiştir:
 `ui (JavaFX) → service (İş Kuralları) → dao (JDBC) → SQLite`
@@ -20,7 +20,7 @@ Projede toplam **6 farklı tasarım deseni** uygulanmıştır:
 | 5 | **Strategy** | Davranışsal | Ek Desen 1 (Ekip Seçimi) | `service/search/SearchStrategy`, `StudentSearchStrategy`, `RoomSearchStrategy` |
 | 6 | **Template Method** | Davranışsal | Ek Desen 2 (Ekip Seçimi) | `dao/AbstractDao<T>` ve 7 somut DAO sınıfı |
 
-> **Yönerge §5.2 Notu:** Projede hem **Factory** (`UserFactory`) hem de **Abstract Factory** (`RoleViewFactory`) birlikte uygulanmıştır. Yönerge gereği bu iki desen zorunlu *Factory / Abstract Factory* maddesi bakımından **tek gereksinim** sayılır; ek 2 desen gereksinimi birbirinden ve zorunlu desenlerden tamamen farklı olan **Strategy** ve **Template Method** desenleriyle karşılanmıştır.
+> **Yönerge 5.2 Notu:** Projede hem **Factory** (`UserFactory`) hem de **Abstract Factory** (`RoleViewFactory`) birlikte uygulanmıştır. Yönerge gereği bu iki desen zorunlu *Factory / Abstract Factory* maddesi bakımından **tek gereksinim** sayılır; ek 2 desen gereksinimi birbirinden ve zorunlu desenlerden tamamen farklı olan **Strategy** ve **Template Method** desenleriyle karşılanmıştır.
 
 ---
 
@@ -70,7 +70,7 @@ classDiagram
     ConnectionProvider <|.. DatabaseManager
 ```
 
-#### Doğru Uygulama Doğrulaması (§5.5)
+#### Doğru Uygulama Doğrulaması (5.5)
 Her iki sınıfta da kurucu `private` olarak gizlenmiştir ve dışarıdan `new` ile yeni örnek üretilmesi derleme zamanında engellenir. `getInstance()` eşzamanlı çağrılara karşı `synchronized` korumalıdır; `DatabaseManager`'ın `ConnectionProvider` arayüzü arkasına alınması ise Singleton'ın test edilebilirliği bozmasını önler.
 
 ---
@@ -146,7 +146,7 @@ classDiagram
     RoleMenu <|.. StaffMenu
 ```
 
-#### Doğru Uygulama Doğrulaması (§5.5)
+#### Doğru Uygulama Doğrulaması (5.5)
 Ne `UserFactory`'de ne `RoleViewFactories`'de ne de `MainShellController`'da `if (role == ...)` veya `switch (role)` bulunur. Eşlemeler `EnumMap` ile yapılır; `MainShellController` yalnızca soyut `RoleViewFactory`, `HomePage` ve `RoleMenu` arayüzleriyle çalışır. Ayrıca her somut fabrika yanlış rol türündeki bir `User` verildiğinde `IllegalArgumentException` fırlatarak ürün ailesi bütünlüğünü garanti eder (`RoleViewFactoryTest` ile doğrulanmıştır).
 
 ---
@@ -197,7 +197,7 @@ classDiagram
     LeaveRequestObserver <|.. OnLeaveStudentsView
 ```
 
-#### Doğru Uygulama Doğrulaması (§5.5)
+#### Doğru Uygulama Doğrulaması (5.5)
 JavaFX'in hazır property dinleyicileri yerine kendi açık `LeaveRequestObserver` / `LeaveRequestEventPublisher` bileşenlerimiz tanımlanmıştır. Olaylar **yalnızca SQLite transaction'ı commit edildikten sonra** yayınlanır (geri alınan işlemlerde sahte bildirim gitmez). Her ekran `sceneProperty` dinleyicisiyle sahneye eklendiğinde `subscribe`, ekrandan ayrıldığında `unsubscribe` olarak bellek sızıntısını önler (`LeaveRequestEventPublisherTest` ve `LeaveRequestServiceTest` ile doğrulanmıştır).
 
 ---
@@ -250,7 +250,7 @@ classDiagram
     LeaveRequestState <|-- CancelledState
 ```
 
-#### Doğru Uygulama Doğrulaması (§5.5)
+#### Doğru Uygulama Doğrulaması (5.5)
 Durum geçişlerinde tek bir `if/switch` yoktur; davranış tamamen polimorfik olarak durum alt sınıflarına aittir. Veritabanındaki durum metninden durum nesnesi üretimi dahi `LeaveStatus` enum üreticisiyle `switch` olmadan yapılır. Ayrıca `LeaveRequestState.Transition` kurucusu `private` olduğundan, servis veya arayüz katmanı `LeaveRequest` durumunu doğrudan değiştiremez — durum değişikliği yalnızca `LeaveRequestState` alt sınıflarından geçebilir (`LeaveRequestStateTest` içinde 10 birim testiyle doğrulanmıştır).
 
 ---
@@ -303,7 +303,7 @@ classDiagram
     RoomService --> RoomSearchStrategy
 ```
 
-#### Doğru Uygulama Doğrulaması (§5.5)
+#### Doğru Uygulama Doğrulaması (5.5)
 Arayüzdeki `ComboBox` doğrudan strateji nesnelerini taşır (`availableSearchStrategies()`); seçilen nesne doğrudan servis metoduna iletilir ve `strategy.search(...)` çağrılır. Kriter seçimi için ne servis katmanında ne arayüzde `if-else` veya `switch` vardır.
 
 ---
@@ -350,12 +350,12 @@ classDiagram
     AbstractDao <|-- StudentPortalDao
 ```
 
-#### Doğru Uygulama Doğrulaması (§5.5)
+#### Doğru Uygulama Doğrulaması (5.5)
 Algoritmanın iskeleti `AbstractDao<T>` içindeki `final` metotlarda sabitlenmiştir; alt sınıflar bu akışı bozamaz, yalnızca tabloya özgü soyut adımları ve kancaları uygular. Tüm DAO sınıfları bu tek şablondan türeyerek projede sıfır ham JDBC tekrarı sağlar.
 
 ---
 
-## 3. Abstract Class Gereksinimi (Yönerge §5.3)
+## 3. Abstract Class Gereksinimi (Yönerge 5.3)
 
 Yönerge en az **2 farklı soyut sınıf** ve her birinin en az bir somut alt sınıf tarafından genişletilmesini şart koşmaktadır. Projede bu gereksinimi fazlasıyla karşılayan **4 anlamlı soyut sınıf** bulunmaktadır:
 
