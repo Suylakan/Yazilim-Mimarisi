@@ -42,11 +42,11 @@ yerleştirme ve izin taleplerini yönetebildiği bir Java masaüstü uygulaması
 
 | Üye | Aşamalar (Kod + Testler) | Sorumlu Olduğu Desenler ve Konular | Aşama 8 Dokümanı |
 |---|---|---|---|
-| **Harun Berke Öztürk** | Aşama 1–2 (altyapı, veritabanı, giriş, rol bazlı ana ekran) + Aşama 7 (test koordinasyonu, son entegrasyon) | Singleton, Factory / Abstract Factory, Template Method, Abstract class (`User`, `AbstractDao`) | Class diagram |
+| **Harun Berke Öztürk** | Aşama 1–2 (altyapı, veritabanı, giriş, rol bazlı ana ekran) + Aşama 7 (test koordinasyonu, son entegrasyon) | Singleton, Factory / Abstract Factory, Template Method, Abstract class (`User`, `AbstractDao`) | Class diagram, README oluşturma |
 | **Enes Karaküp** | Aşama 3 (bina/oda + öğrenci CRUD, arama) + Aşama 4 (yerleştirme, oda değişikliği, kapasite ve tek aktif yerleşim kuralları, doluluk) | Strategy, CRUD, veritabanı işlemleri, iş kuralları | ER diagram, Veritabanı şeması, Use-Case diagram |
 | **Muhammed İsmail Darı** | Aşama 5 (izin talepleri: öğrenci talebi, personel onay/red, izinli öğrenciler) + Aşama 6 (öğrenci profil ve oda arkadaşı ekranları, yetki sınırları) | State, Observer, abstract `LeaveRequestState` | Sequence diagram, tasarım deseni dokümanını oluşturma |
 
-Arayüz geliştirme, UML diyagramları, README dokümantasyonu ve tasarım deseni dokümantasyonu ekipçe ortak yürütülmektedir.
+Arayüz geliştirme, UML diyagramları ve README güncellemeleri ekipçe ortak yürütülmektedir.
 
 ### Yol haritası
 
