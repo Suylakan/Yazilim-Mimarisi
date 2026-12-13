@@ -44,9 +44,9 @@ yerleştirme ve izin taleplerini yönetebildiği bir Java masaüstü uygulaması
 |---|---|---|---|
 | **Harun Berke Öztürk** | Aşama 1–2 (altyapı, veritabanı, giriş, rol bazlı ana ekran) + Aşama 7 (test koordinasyonu, son entegrasyon) | Singleton, Factory / Abstract Factory, Template Method, Abstract class (`User`, `AbstractDao`) | Class diagram |
 | **Enes Karaküp** | Aşama 3 (bina/oda + öğrenci CRUD, arama) + Aşama 4 (yerleştirme, oda değişikliği, kapasite ve tek aktif yerleşim kuralları, doluluk) | Strategy, CRUD, veritabanı işlemleri, iş kuralları | ER diagram, Veritabanı şeması, Use-Case diagram |
-| **Muhammed İsmail Darı** | Aşama 5 (izin talepleri: öğrenci talebi, personel onay/red, izinli öğrenciler) + Aşama 6 (öğrenci profil ve oda arkadaşı ekranları, yetki sınırları) | State, Observer, abstract `LeaveRequestState` | Sequence diagram, tasarım deseni dokümanı |
+| **Muhammed İsmail Darı** | Aşama 5 (izin talepleri: öğrenci talebi, personel onay/red, izinli öğrenciler) + Aşama 6 (öğrenci profil ve oda arkadaşı ekranları, yetki sınırları) | State, Observer, abstract `LeaveRequestState` | Sequence diagram, tasarım deseni dokümanını oluşturma |
 
-Arayüz geliştirme, UML diyagramları ve README dokümantasyonu ekipçe ortak yürütülmektedir.
+Arayüz geliştirme, UML diyagramları, README dokümantasyonu ve tasarım deseni dokümantasyonu ekipçe ortak yürütülmektedir.
 
 ### Yol haritası
 
@@ -85,7 +85,7 @@ Uygulama katmanlı mimariyle geliştirilmektedir:
 | State | ✅ Uygulandı | `LeaveRequest`, `LeaveRequestState` (`PendingState`, `ApprovedState`, `RejectedState`, `CancelledState`) |
 | Observer | ✅ Uygulandı | `LeaveRequestObserver`, `LeaveRequestEventPublisher`, `LeaveRequestEvent` ve izin ekranları |
 
-Her desenin amacı, kullanıldığı sınıflar ve çözdüğü problem Aşama 8'de ayrı bir dokümanda detaylandırılacaktır.
+Her desenin amacı, çözdüğü problem, projedeki sınıfları, sınıf ilişkileri ve soyut sınıf açıklamaları [docs/design-patterns.md](docs/design-patterns.md) dokümanında detaylandırılmıştır.
 
 ## UML diyagramları ve veritabanı şeması
 
@@ -95,7 +95,7 @@ Her desenin amacı, kullanıldığı sınıflar ve çözdüğü problem Aşama 8
 | ER Diyagramı (Kavramsal) | ✅ Hazır | Enes Karaküp | [er-diagram.png](docs/uml/er-diagram.png) |
 | Veritabanı Şeması (İlişkisel) | ✅ Hazır | Enes Karaküp | [database-schema.png](docs/uml/database-schema.png) |
 | Use-Case Diyagramı | ✅ Hazır | Enes Karaküp | [use-case.png](docs/uml/use-case.png) |
-| Sequence Diyagramı | ⏳ Devam ediyor | Muhammed İsmail Darı | — |
+| Sequence Diyagramı | ✅ Hazır | Muhammed İsmail Darı | [sequence-diagram.png](docs/uml/sequence-diagram.png) |
 
 <details>
 <summary>ER Diyagramı önizlemesi</summary>
@@ -115,6 +115,13 @@ Her desenin amacı, kullanıldığı sınıflar ve çözdüğü problem Aşama 8
 <summary>Use-Case Diyagramı önizlemesi</summary>
 
 ![Use-Case Diyagramı](docs/uml/use-case.png)
+
+</details>
+
+<details>
+<summary>Sequence Diyagramı önizlemesi</summary>
+
+![Sequence Diyagramı](docs/uml/sequence-diagram.png)
 
 </details>
 

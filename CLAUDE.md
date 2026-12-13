@@ -184,8 +184,8 @@ src/main/java/tr/edu/klu/yurt/
 src/main/resources/
     fxml/ (login, main-shell)  css/app.css  db/schema.sql (v2)  db/seed.sql  app.properties
 src/test/java/...             ✅ JUnit 5 (85 test; UiSmokeTest JavaFX'i başlatır, ekran yoksa atlanır)
-docs/uml/                     Faz 8: use-case, ER, class, sequence (.puml + .png)
-docs/design-patterns.md       Faz 8
+docs/uml/                     ✅ er-diagram.png, database-schema.png, use-case.png, sequence-diagram.png (Class bekleniyor)
+docs/design-patterns.md       ✅ 6 tasarım deseni + 4 abstract class dokümanı
 README.md                     ✅ ilk sürüm (ekip, görev dağılımı, yol haritası, çalıştırma, demo hesaplar);
                                  Faz 8'de mimari + diyagramlar + desen açıklamalarıyla tamamlanacak
 ```
@@ -234,9 +234,9 @@ README.md                     ✅ ilk sürüm (ekip, görev dağılımı, yol ha
 | 3 | Personel: bina/oda CRUD + öğrenci CRUD + arama (Strategy) | Enes Karaküp | ✅ PR #1 (`c9ef562`) |
 | 4 | Yerleştirme ve oda değişikliği; kapasite + tek aktif yerleşim kuralları; doluluk görünümü | Enes Karaküp | ✅ PR #2 (`bed69d6`) |
 | 5 | İzin talepleri: State + Observer; öğrenci talep/iptal ekranı, personel onay/red, tarih aralığında izinliler; şema v2 (`CANCELLED`); 22 yeni test (toplam 77) | Muhammed İsmail Darı | ✅ PR #3 (`e51c7f8`) |
-| 6 | Öğrenci profil/şifre ve oda/oda arkadaşı ekranları (`StudentPortalService`, `StudentPortalDao`), sıkı yetki/gizlilik sınırları, `StudentHomePage` cilası; 8 yeni test (toplam 85) | Muhammed İsmail Darı | ✅ `asama_6_ogrenci_ekranlari` |
+| 6 | Öğrenci profil/şifre ve oda/oda arkadaşı ekranları (`StudentPortalService`, `StudentPortalDao`), sıkı yetki/gizlilik sınırları, `StudentHomePage` cilası; 8 yeni test (toplam 85) | Muhammed İsmail Darı | ✅ PR #5 (`fffe06f`) |
 | 7 | Testler: herkes kendi fazının testlerini o fazda yazar; Faz 7'de eksik iş kuralı / state testleri tamamlanır, tüm paket yeşil, son entegrasyon | Suylakan (koordinasyon) | ⏳ |
-| 8 | UML + doküman: Class diagram + README (Suylakan), ER + Use-Case (Enes), Sequence + `docs/design-patterns.md` (Muhammed); sunum provası | Üçü | ⏳ |
+| 8 | UML + doküman: Class diagram + README (Suylakan), ER + Veritabanı + Use-Case (Enes), Sequence + `docs/design-patterns.md` (Muhammed); sunum provası | Üçü | ⏳ (ER, Veritabanı, Use-Case, Sequence ve `design-patterns.md` ✅; Class diyagramı bekleniyor) |
 
 Sequence diagram adayı: **Personelin izin talebini onaylaması**
 (Controller → LeaveRequestService → LeaveRequest/State → LeaveRequestDao → Observer'lar).
@@ -280,8 +280,8 @@ bastırma bayrağı eklenmedi.
 - [~] GitHub deposu (https://github.com/Suylakan/Yazilim-Mimarisi); ekip üyelerinin katkıları commit geçmişinde görünür
 - [~] README: amaç, özellikler, teknolojiler, mimari, DB kurulumu, kurulum/çalıştırma adımları, ekip üyeleri + GitHub linkleri — ilk sürümde amaç, ekip + linkler, görevler, teknolojiler, kurulum/çalıştırma, demo hesaplar var; özellik listesi, mimari ayrıntısı ve diyagramlar Faz 8'de
 - [ ] Kullanıcı rolleri ve yetkiler dokümanı
-- [ ] Use-Case, ER, Class (≥2 abstract class), Sequence diyagramları
-- [ ] Desen açıklamaları (amaç, sınıflar, ilişkiler)
+- [~] Use-Case, ER, Veritabanı, Sequence diyagramları ✅; Class diyagramı (≥2 abstract class) bekleniyor
+- [x] Desen açıklamaları (amaç, sınıflar, ilişkiler, §5.5 doğrulaması) — `docs/design-patterns.md`
 - [ ] Sunum: uygulama çalıştırılarak arayüz, işlevler, kod yapısı, DB ilişkileri, desenler anlatılır;
       her ekip üyesi projenin tamamına hâkim olmalı
 
