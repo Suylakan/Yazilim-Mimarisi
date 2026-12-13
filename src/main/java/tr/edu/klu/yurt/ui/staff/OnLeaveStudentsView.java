@@ -185,6 +185,7 @@ public class OnLeaveStudentsView implements LeaveRequestObserver {
             List<LeaveRequest> results = leaveRequestService.listApprovedStudentsInRange(
                     fromPicker.getValue(), toPicker.getValue());
             table.setItems(FXCollections.observableArrayList(results));
+            table.refresh();
             countLabel.setText(results.size() + " izinli kayıt");
         } catch (AppException e) {
             table.setItems(FXCollections.observableArrayList());

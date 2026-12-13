@@ -377,7 +377,9 @@ public class MyLeaveRequestsView implements LeaveRequestObserver {
         List<LeaveRequest> filtered = allMyRequests.stream()
                 .filter(req -> matchesFilter(req, selected, today))
                 .toList();
+        requestTable.getSelectionModel().clearSelection();
         requestTable.setItems(FXCollections.observableArrayList(filtered));
+        requestTable.refresh();
         cancelButton.setDisable(true);
     }
 

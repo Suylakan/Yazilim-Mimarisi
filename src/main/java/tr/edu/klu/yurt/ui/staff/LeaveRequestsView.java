@@ -342,6 +342,7 @@ public class LeaveRequestsView implements LeaveRequestObserver {
             allRequests = leaveRequestService.listAllRequests();
 
             pendingTable.setItems(FXCollections.observableArrayList(pending));
+            pendingTable.refresh();
             pendingTab.setText("Bekleyen Talepler (" + pending.size() + ")");
             updateCounters();
             applyAllFilter();
@@ -390,6 +391,7 @@ public class LeaveRequestsView implements LeaveRequestObserver {
                         || selected.equals(req.getStatusDisplayName()))
                 .toList();
         allTable.setItems(FXCollections.observableArrayList(filtered));
+        allTable.refresh();
     }
 
     private void selectRequest(LeaveRequest request) {
