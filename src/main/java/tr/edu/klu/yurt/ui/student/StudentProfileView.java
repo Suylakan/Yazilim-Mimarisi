@@ -33,10 +33,9 @@ public class StudentProfileView {
     private final Label statusLabel = new Label();
 
     // Salt okunur kimlik alanları
-    private final Label fullNameValue = new Label("—");
-    private final Label studentNoValue = new Label("—");
-    private final Label usernameValue = new Label("—");
-    private final Label roleValue = new Label("—");
+    private final Label fullNameValue = valueLabel();
+    private final Label studentNoValue = valueLabel();
+    private final Label usernameValue = valueLabel();
 
     // Düzenlenebilir iletişim/adres alanları
     private final TextField emailField = new TextField();
@@ -78,7 +77,7 @@ public class StudentProfileView {
 
         ScrollPane scrollPane = new ScrollPane(page);
         scrollPane.setFitToWidth(true);
-        scrollPane.setStyle("-fx-background-color: transparent; -fx-background: transparent;");
+        scrollPane.setStyle("-fx-background-color: transparent; -fx-background: #f5f7fa;");
 
         loadProfile();
         return scrollPane;
@@ -95,7 +94,6 @@ public class StudentProfileView {
         grid.addRow(0, keyLabel("Ad Soyad:"), fullNameValue);
         grid.addRow(1, keyLabel("Öğrenci No:"), studentNoValue);
         grid.addRow(2, keyLabel("Kullanıcı Adı:"), usernameValue);
-        grid.addRow(3, keyLabel("Rol:"), roleValue);
 
         Label note = Views.note("Kimlik, kullanıcı adı ve öğrenci numarası bilgileri yalnızca yurt personeli tarafından güncellenebilir.");
 
@@ -176,7 +174,6 @@ public class StudentProfileView {
             fullNameValue.setText(Views.orDash(loadedProfile.getFullName()));
             studentNoValue.setText(Views.orDash(loadedProfile.getStudentNo()));
             usernameValue.setText(Views.orDash(loadedProfile.getUsername()));
-            roleValue.setText(loadedProfile.getRole().getDisplayName());
             fillContactFields();
         } catch (AppException e) {
             showError(e.getMessage());
@@ -267,6 +264,13 @@ public class StudentProfileView {
     private static Label keyLabel(String text) {
         Label label = new Label(text);
         label.getStyleClass().add("info-key");
+        return label;
+    }
+
+    private static Label valueLabel() {
+        Label label = new Label("—");
+        label.setStyle("-fx-text-fill: #1f2937;");
+        label.setWrapText(true);
         return label;
     }
 
