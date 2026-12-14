@@ -192,9 +192,10 @@ src/main/resources/
     fxml/ (login, main-shell)  css/app.css  db/schema.sql (v2)  db/seed.sql  db/migrations/  app.properties
 src/test/java/...             ✅ JUnit 5 (193 test; UiSmokeTest JavaFX'i başlatır, ekran yoksa atlanır)
 docs/uml/                     ✅ class-diagram.md (Mermaid) + class-diagram.pdf, uml-diyagramlari.pdf (tüm diyagramlar),
-                                 er-diagram.png, database-schema.png, use-case.png, sequence-diagram.png (+ .puml)
+                                 er-diagram.png, database-schema.png, use-case.png, sequence-diagram.png
 docs/design-patterns.md       ✅ 6 tasarım deseni + 4 abstract class dokümanı
 README.md                     ✅ ekip, görev dağılımı, yol haritası, desenler, UML, çalıştırma, testler, demo hesaplar
+tools/uml-pdf/                ✅ uml-pdf.ps1 (tek komutla PDF), build_pdf_html.py (Markdown + PNG → yazdırılabilir HTML)
 ```
 
 **Yeni ekran ekleme:** İlgili rolün `StudentMenu` / `StaffMenu` sınıfındaki yer tutucu
@@ -283,7 +284,7 @@ Sequence diagram adayı: **Personelin izin talebini onaylaması**
 | Testleri çalıştır | `mvn test` |
 | Temiz derleme | `mvn clean compile` |
 | IDE'den çalıştırma | `tr.edu.klu.yurt.Launcher` sınıfını Run et (`App` değil) |
-| UML PDF'lerini yeniden üret | `python tools/uml-pdf/build_pdf_html.py . <çıktı_klasörü> "<tarih>"`, sonra her HTML için `msedge --headless=new --no-pdf-header-footer --virtual-time-budget=40000 --print-to-pdf=docs/uml/<ad>.pdf <html>` (class-diagram, uml-diyagramlari). Class diyagramı değişince PDF'ler de aynı commit'te güncellenir |
+| UML PDF'lerini yeniden üret | `powershell -ExecutionPolicy Bypass -File tools/uml-pdf/uml-pdf.ps1` (Python 3 + Edge veya Chrome; Mermaid CDN'den yüklendiği için internet gerekir). `docs/uml/class-diagram.pdf` ve `docs/uml/uml-diyagramlari.pdf` üretilir; class diyagramı veya PNG diyagramlar değişince PDF'ler aynı commit'te güncellenir |
 | Geliştirme DB'sini sıfırla | `~/.yurt-yonetim/yurt.db` dosyasını sil, uygulamayı yeniden aç |
 
 ### Demo hesaplar (`DemoDataSeeder`, yalnızca `users` tablosu boşken eklenir)
@@ -304,10 +305,10 @@ bastırma bayrağı eklenmedi.
 
 ## 13. Teslim kontrol listesi (yönerge 7–8)
 
-- [~] GitHub deposu (https://github.com/Suylakan/Yazilim-Mimarisi); ekip üyelerinin katkıları commit geçmişinde görünür
-- [~] README: amaç, özellikler, teknolojiler, mimari, DB kurulumu, kurulum/çalıştırma adımları, ekip üyeleri + GitHub linkleri — ilk sürümde amaç, ekip + linkler, görevler, teknolojiler, kurulum/çalıştırma, demo hesaplar var; özellik listesi, mimari ayrıntısı ve diyagramlar Faz 8'de
-- [ ] Kullanıcı rolleri ve yetkiler dokümanı
-- [~] Use-Case, ER, Veritabanı, Sequence diyagramları ✅; Class diyagramı (≥2 abstract class) bekleniyor
+- [x] GitHub deposu (https://github.com/Suylakan/Yazilim-Mimarisi); ekip üyelerinin katkıları commit geçmişinde ve PR'larda görünür
+- [x] README: amaç, roller ve özellikler, teknolojiler, mimari ve arayüz, DB kurulumu, kurulum/çalıştırma, testler, UML (+ PDF), ekip üyeleri + GitHub linkleri, demo hesaplar
+- [x] Kullanıcı rolleri ve yetkiler — README "Roller ve Temel Özellikler" + Use-Case diyagramı; yetki matrisi `ServiceAuthorizationTest`
+- [x] Use-Case, ER, Veritabanı, Sequence, Class (≥2 abstract class) diyagramları — `docs/uml/*.png`, `class-diagram.md` + PDF, tümü `uml-diyagramlari.pdf`
 - [x] Desen açıklamaları (amaç, sınıflar, ilişkiler, §5.5 doğrulaması) — `docs/design-patterns.md`
 - [ ] Sunum: uygulama çalıştırılarak arayüz, işlevler, kod yapısı, DB ilişkileri, desenler anlatılır;
       her ekip üyesi projenin tamamına hâkim olmalı
@@ -316,8 +317,8 @@ bastırma bayrağı eklenmedi.
 
 | Üye (README'deki ad) | GitHub | Rol |
 |---|---|---|
-| Suylakan | [Suylakan](https://github.com/Suylakan) | Depo sahibi |
-| Enes Karaküp | [EnesKarakup](https://github.com/EnesKarakup) | Collaborator |
+| Harun Berke Öztürk | [Suylakan](https://github.com/Suylakan) | Depo sahibi |
+| Enes Karaküp | [AgileFaith07](https://github.com/AgileFaith07) | Collaborator |
 | Muhammed İsmail Darı | [muhammed-ismail-dari](https://github.com/muhammed-ismail-dari) | Collaborator |
 
 ### Görev dağılımı (eşit iş yükü)

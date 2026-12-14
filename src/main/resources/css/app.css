@@ -125,8 +125,8 @@
 .value-text { -fx-text-fill: -color-text; }
 .note { -fx-text-fill: -color-muted; -fx-font-size: 13px; }
 
-/* Bilgi / hata kutuları */
-.alert, .error-label {
+/* Bilgi / hata kutuları ("alert" adı JavaFX Alert diyaloğunun sınıfıyla çakıştığı için kullanılmaz) */
+.status-box, .error-label {
     -fx-background-radius: 8;
     -fx-border-radius: 8;
     -fx-padding: 10 14;
@@ -235,7 +235,18 @@
 }
 .combo-box-base > .arrow-button { -fx-background-color: transparent; -fx-padding: 0 10 0 6; }
 .combo-box-base > .arrow-button > .arrow { -fx-background-color: -color-muted; }
-.combo-box .list-cell { -fx-text-fill: -color-text; -fx-padding: 6 8; -fx-background-color: transparent; }
+/* Yalnızca kapalı kutudaki hücre (doğrudan çocuk). Açılır listenin hücreleri ayrı kurallarla aşağıda. */
+.combo-box > .list-cell { -fx-text-fill: -color-text; -fx-padding: 6 8; -fx-background-color: transparent; }
+.combo-box-popup > .list-view > .virtual-flow > .clipped-container > .sheet > .list-cell {
+    -fx-padding: 7 10; -fx-background-color: white; -fx-text-fill: -color-text;
+}
+.combo-box-popup > .list-view > .virtual-flow > .clipped-container > .sheet > .list-cell:filled:hover {
+    -fx-background-color: -color-surface-alt;
+}
+.combo-box-popup > .list-view > .virtual-flow > .clipped-container > .sheet > .list-cell:filled:selected,
+.combo-box-popup > .list-view > .virtual-flow > .clipped-container > .sheet > .list-cell:filled:focused {
+    -fx-background-color: -color-primary-soft; -fx-text-fill: -color-primary;
+}
 .date-picker { -fx-min-height: 36; }
 .date-picker > .text-field, .date-picker > .date-picker-display-node {
     -fx-background-color: transparent;
@@ -558,6 +569,14 @@
 /* Tarih seçici açılır takvim */
 .date-picker-popup { -fx-background-color: white; -fx-background-radius: 10; -fx-border-color: -color-border; -fx-border-radius: 10; }
 .date-picker-popup > .month-year-pane { -fx-background-color: -color-surface-alt; -fx-background-radius: 10 10 0 0; }
-.date-picker-popup .day-cell:hover { -fx-background-color: -color-primary-soft; }
-.date-picker-popup .selected { -fx-background-color: -color-primary; -fx-text-fill: white; }
+.date-picker-popup .day-cell:hover {
+    -fx-background: -color-primary-soft;
+    -fx-background-color: -color-primary-soft;
+    -fx-text-fill: -color-text;
+}
+.date-picker-popup .day-cell.selected, .date-picker-popup .day-cell.selected:hover {
+    -fx-background: -color-primary;
+    -fx-background-color: -color-primary;
+    -fx-text-fill: white;
+}
 .date-picker-popup .today { -fx-border-color: -color-primary; }

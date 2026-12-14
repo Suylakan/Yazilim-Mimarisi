@@ -1,6 +1,7 @@
 """docs/uml/class-diagram.md ve PNG diyagramlardan yazdırmaya uygun HTML sayfaları üretir.
 
 Kullanım: python build_pdf_html.py <proje_kökü> <çıktı_klasörü> <tarih_metni>
+(Normalde doğrudan değil, tools/uml-pdf/uml-pdf.ps1 üzerinden çalıştırılır.)
 Üretilen: class-diagram.html (yalnızca class diyagramları), uml-diyagramlari.html (tüm UML).
 """
 import html
@@ -9,8 +10,9 @@ import pathlib
 import re
 import sys
 
-root = pathlib.Path(sys.argv[1])
-out = pathlib.Path(sys.argv[2])
+root = pathlib.Path(sys.argv[1]).resolve()
+out = pathlib.Path(sys.argv[2]).resolve()
+out.mkdir(parents=True, exist_ok=True)
 date_text = sys.argv[3]
 uml = root / "docs" / "uml"
 md = (uml / "class-diagram.md").read_text(encoding="utf-8")

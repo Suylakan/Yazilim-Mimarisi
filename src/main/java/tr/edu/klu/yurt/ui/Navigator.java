@@ -1,6 +1,8 @@
 package tr.edu.klu.yurt.ui;
 
 import javafx.fxml.FXMLLoader;
+import javafx.geometry.Rectangle2D;
+import javafx.stage.Screen;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
@@ -14,6 +16,10 @@ import java.util.Objects;
 public final class Navigator {
 
     public static final String APP_TITLE = "Yurt Yönetim Sistemi";
+
+    /** Pencere kenarlığı ve başlık çubuğu için ekrandan bırakılan pay. */
+    private static final double WINDOW_MARGIN_X = 40;
+    private static final double WINDOW_MARGIN_Y = 70;
 
     private static final String LOGIN_VIEW = "/fxml/login.fxml";
     private static final String MAIN_SHELL_VIEW = "/fxml/main-shell.fxml";
@@ -33,14 +39,23 @@ public final class Navigator {
         stage.setMinWidth(0);
         stage.setMinHeight(0);
         show(load(LOGIN_VIEW), 980, 620);
-        stage.setMinWidth(760);
-        stage.setMinHeight(560);
+        applyMinSize(760, 560);
     }
 
     public static void showMainShell() {
         show(load(MAIN_SHELL_VIEW), 1240, 780);
-        stage.setMinWidth(1000);
-        stage.setMinHeight(620);
+        applyMinSize(1000, 620);
+    }
+
+    /** Ekranın kullanılabilir alanı (görev çubuğu hariç); pencere boyutları buna göre sınırlanır. */
+    private static Rectangle2D workArea() {
+        return Screen.getPrimary().getVisualBounds();
+    }
+
+    private static void applyMinSize(double width, double height) {
+        Rectangle2D area = workArea();
+        stage.setMinWidth(Math.min(width, area.getWidth() - WINDOW_MARGIN_X));
+        stage.setMinHeight(Math.min(height, area.getHeight() - WINDOW_MARGIN_Y));
     }
 
     /** FXML dosyasını yükler; dosya bulunamaz veya hatalıysa {@link UncheckedIOException} fırlatır. */
@@ -56,7 +71,11 @@ public final class Navigator {
         if (stage == null) {
             throw new IllegalStateException("Navigator.init(...) çağrılmadan ekran gösterilemez.");
         }
-        Scene scene = new Scene(root, width, height);
+        // Küçük ekranlarda (ör. 1366x768, %150 ölçek) pencere ekrana sığsın ve başlık çubuğu dışarı taşmasın.
+        Rectangle2D area = workArea();
+        Scene scene = new Scene(root,
+                Math.min(width, area.getWidth() - WINDOW_MARGIN_X),
+                Math.min(height, area.getHeight() - WINDOW_MARGIN_Y));
         Theme.apply(scene);
         stage.setScene(scene);
         stage.sizeToScene();

@@ -139,12 +139,12 @@ public final class Views {
 
     /** Etiketi kırmızı hata kutusu olarak biçimlendirir. */
     public static void styleAsError(Label label) {
-        applyTone(label, "alert", MESSAGE_TONES, "alert-error");
+        applyTone(label, "status-box", MESSAGE_TONES, "alert-error");
     }
 
     /** Etiketi yeşil başarı/bilgi kutusu olarak biçimlendirir. */
     public static void styleAsSuccess(Label label) {
-        applyTone(label, "alert", MESSAGE_TONES, "alert-success");
+        applyTone(label, "status-box", MESSAGE_TONES, "alert-success");
     }
 
     /** Etiketin metin tonunu değiştirir: {@code text-muted}, {@code text-danger}, {@code text-strong} veya {@code text-success}. */
