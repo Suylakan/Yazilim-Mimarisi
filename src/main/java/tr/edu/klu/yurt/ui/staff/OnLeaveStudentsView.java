@@ -59,7 +59,7 @@ public class OnLeaveStudentsView implements LeaveRequestObserver {
         statusLabel.setWrapText(true);
         hideMessage();
 
-        HBox filterCard = createFilterBar();
+        VBox filterCard = createFilterBar();
         configureTable();
         VBox.setVgrow(table, Priority.ALWAYS);
 
@@ -94,9 +94,18 @@ public class OnLeaveStudentsView implements LeaveRequestObserver {
     // Sayfa bileşenleri
     // ------------------------------------------------------------------
 
-    private HBox createFilterBar() {
+    private VBox createFilterBar() {
+        fromPicker.setPrefWidth(138);
+        toPicker.setPrefWidth(138);
+
+        Label fromLabel = new Label("Başlangıç:");
+        fromLabel.setMinWidth(Region.USE_PREF_SIZE);
+        Label toLabel = new Label("Bitiş:");
+        toLabel.setMinWidth(Region.USE_PREF_SIZE);
+
         Button listButton = new Button("Listele");
         listButton.getStyleClass().add("primary-button");
+        listButton.setMinWidth(Region.USE_PREF_SIZE);
         listButton.setOnAction(e -> {
             hideMessage();
             loadRange();
@@ -104,6 +113,7 @@ public class OnLeaveStudentsView implements LeaveRequestObserver {
 
         Button todayButton = new Button("Bugün");
         todayButton.getStyleClass().add("secondary-button");
+        todayButton.setMinWidth(Region.USE_PREF_SIZE);
         todayButton.setOnAction(e -> {
             LocalDate today = LocalDate.now();
             fromPicker.setValue(today);
@@ -114,6 +124,7 @@ public class OnLeaveStudentsView implements LeaveRequestObserver {
 
         Button weekButton = new Button("Önümüzdeki 7 Gün");
         weekButton.getStyleClass().add("secondary-button");
+        weekButton.setMinWidth(Region.USE_PREF_SIZE);
         weekButton.setOnAction(e -> {
             LocalDate today = LocalDate.now();
             fromPicker.setValue(today);
@@ -123,19 +134,25 @@ public class OnLeaveStudentsView implements LeaveRequestObserver {
         });
 
         countLabel.getStyleClass().add("text-strong");
+        countLabel.setMinWidth(Region.USE_PREF_SIZE);
 
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
-        HBox bar = new HBox(10,
-                new Label("Başlangıç:"), fromPicker,
-                new Label("Bitiş:"), toPicker,
-                listButton, todayButton, weekButton,
-                spacer, countLabel);
-        bar.setAlignment(Pos.CENTER_LEFT);
-        bar.setPadding(new Insets(12, 14, 12, 14));
-        bar.getStyleClass().add("card");
-        return bar;
+        HBox topRow = new HBox(10, fromLabel, fromPicker, toLabel, toPicker, listButton, spacer, countLabel);
+        topRow.setAlignment(Pos.CENTER_LEFT);
+
+        Label quickLabel = new Label("Hızlı aralık:");
+        quickLabel.getStyleClass().add("text-muted");
+        quickLabel.setMinWidth(Region.USE_PREF_SIZE);
+
+        HBox quickRow = new HBox(8, quickLabel, todayButton, weekButton);
+        quickRow.setAlignment(Pos.CENTER_LEFT);
+
+        VBox card = new VBox(8, topRow, quickRow);
+        card.setPadding(new Insets(12, 14, 12, 14));
+        card.getStyleClass().add("card");
+        return card;
     }
 
     private void configureTable() {
@@ -144,36 +161,36 @@ public class OnLeaveStudentsView implements LeaveRequestObserver {
 
         TableColumn<LeaveRequest, String> noCol = new TableColumn<>("Öğrenci No");
         noCol.setCellValueFactory(c -> new SimpleStringProperty(Views.orDash(c.getValue().getStudentNo())));
-        noCol.setMinWidth(110);
+        noCol.setMinWidth(90);
 
         TableColumn<LeaveRequest, String> nameCol = new TableColumn<>("Ad Soyad");
         nameCol.setCellValueFactory(c -> new SimpleStringProperty(Views.orDash(c.getValue().getStudentFullName())));
-        nameCol.setMinWidth(150);
+        nameCol.setMinWidth(115);
 
         TableColumn<LeaveRequest, String> roomCol = new TableColumn<>("Oda");
         roomCol.setCellValueFactory(c -> new SimpleStringProperty(
                 c.getValue().getRoomLabel() == null ? "Yerleştirilmedi" : c.getValue().getRoomLabel()));
-        roomCol.setMinWidth(115);
+        roomCol.setMinWidth(85);
 
         TableColumn<LeaveRequest, String> startCol = new TableColumn<>("İzin Başlangıç");
         startCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getStartDate().format(DATE_FORMAT)));
-        startCol.setMinWidth(105);
+        startCol.setMinWidth(90);
 
         TableColumn<LeaveRequest, String> endCol = new TableColumn<>("İzin Bitiş");
         endCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getEndDate().format(DATE_FORMAT)));
-        endCol.setMinWidth(105);
+        endCol.setMinWidth(90);
 
         TableColumn<LeaveRequest, String> daysCol = new TableColumn<>("Gün");
         daysCol.setCellValueFactory(c -> new SimpleStringProperty(String.valueOf(c.getValue().getDayCount())));
-        daysCol.setMinWidth(55);
+        daysCol.setMinWidth(45);
 
         TableColumn<LeaveRequest, String> reasonCol = new TableColumn<>("İzin Nedeni");
         reasonCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getReason()));
-        reasonCol.setMinWidth(160);
+        reasonCol.setMinWidth(110);
 
         TableColumn<LeaveRequest, String> noteCol = new TableColumn<>("Personel Açıklaması");
         noteCol.setCellValueFactory(c -> new SimpleStringProperty(Views.orDash(c.getValue().getStaffNote())));
-        noteCol.setMinWidth(150);
+        noteCol.setMinWidth(110);
 
         table.getColumns().setAll(List.of(
                 noCol, nameCol, roomCol, startCol, endCol, daysCol, reasonCol, noteCol));

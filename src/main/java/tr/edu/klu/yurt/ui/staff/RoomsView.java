@@ -164,6 +164,7 @@ public class RoomsView {
             RoomSearchStrategy strategy = searchStrategyBox.getValue();
             roomTable.setItems(FXCollections.observableArrayList(
                     roomService.searchRooms(strategy, searchField.getText())));
+            roomTable.refresh();
         } catch (AppException e) {
             showError(e.getMessage());
         }
@@ -429,6 +430,7 @@ public class RoomsView {
     private void refreshBuildings() {
         try {
             buildingTable.setItems(FXCollections.observableArrayList(roomService.listBuildings()));
+            buildingTable.refresh();
         } catch (AppException e) {
             showError(e.getMessage());
         }
@@ -443,6 +445,7 @@ public class RoomsView {
             } else {
                 roomTable.setItems(FXCollections.observableArrayList(roomService.listRooms()));
             }
+            roomTable.refresh();
         } catch (AppException e) {
             showError(e.getMessage());
         }
