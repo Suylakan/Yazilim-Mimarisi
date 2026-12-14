@@ -91,6 +91,7 @@ public class MainShellController {
 
     private void open(NavigationItem item, Button source) {
         contentArea.getChildren().setAll(item.viewSupplier().get());
+        activeBadges.forEach(MenuBadge::refresh);
         menuButtons.forEach(button -> button.getStyleClass().remove(ACTIVE_STYLE));
         source.getStyleClass().add(ACTIVE_STYLE);
     }

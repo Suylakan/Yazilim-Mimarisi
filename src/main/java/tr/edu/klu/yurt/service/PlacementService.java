@@ -156,6 +156,13 @@ public class PlacementService {
         if (startDate == null) {
             throw new ValidationException("Yerleştirme başlangıç tarihi boş bırakılamaz.");
         }
+        // Yerleşim kayıtları gerçekleştiği gün tutulur: ileri tarihli bir yerleşim bugünden yatak
+        // işgal eder ve başlamadan önce sonlandırılamaz (çıkış/oda değişikliği de ileri tarihli olamaz).
+        if (startDate.isAfter(LocalDate.now(clock))) {
+            throw new ValidationException(
+                    "Yerleştirme başlangıç tarihi bugünden sonraki bir gün olamaz; yerleştirmeyi öğrencinin odaya "
+                            + "geçtiği gün kaydedin.");
+        }
 
         return connections.inTransaction(connection -> {
             studentDao.findById(connection, studentId)
@@ -200,17 +207,18 @@ public class PlacementService {
         if (transferDate == null) {
             throw new ValidationException("Oda değişikliği tarihi boş bırakılamaz.");
         }
-        // Aktif yerleşim "bitiş tarihi boş" demektir; ileri tarihli bitiş yatağı hemen boşaltır ve
-        // kapasite kuralının (PRJ-2 B.8) aşılmasına yol açar. Bu yüzden değişiklik en geç bugün kaydedilir.
-        if (transferDate.isAfter(LocalDate.now(clock))) {
-            throw new ValidationException(
-                    "Oda değişikliği tarihi bugünden sonraki bir gün olamaz; değişikliği gerçekleştiği gün kaydedin.");
-        }
 
         return connections.inTransaction(connection -> {
             Placement currentActive = placementDao.findActiveByStudentId(connection, studentId)
                     .orElseThrow(() -> new ValidationException(
                             "Öğrencinin aktif bir oda yerleşimi bulunmuyor. Önce odaya yerleştirme yapın."));
+
+            // Aktif yerleşim "bitiş tarihi boş" demektir; ileri tarihli bitiş yatağı hemen boşaltır ve
+            // kapasite kuralının (PRJ-2 B.8) aşılmasına yol açar. Bu yüzden değişiklik en geç bugün kaydedilir.
+            if (transferDate.isAfter(latestClosingDate(currentActive))) {
+                throw new ValidationException(
+                        "Oda değişikliği tarihi bugünden sonraki bir gün olamaz; değişikliği gerçekleştiği gün kaydedin.");
+            }
 
             Room targetRoom = roomDao.findById(connection, targetRoomId)
                     .orElseThrow(() -> new ValidationException("Hedef oda bulunamadı."));
@@ -245,21 +253,31 @@ public class PlacementService {
         });
     }
 
+    /**
+     * Bir yerleşimin kapatılabileceği en geç tarih: normalde bugün. Henüz başlamamış (başlangıcı
+     * ileri tarihli) eski bir kayıt varsa, başlangıç gününde kapatılabilmesi için o gün.
+     */
+    private LocalDate latestClosingDate(Placement placement) {
+        LocalDate today = LocalDate.now(clock);
+        return placement.getStartDate().isAfter(today) ? placement.getStartDate() : today;
+    }
+
     /** Öğrencinin mevcut aktif oda yerleşimini verilen bitiş tarihiyle sonlandırır (odadan çıkarma). */
     public Placement endActivePlacement(long studentId, LocalDate endDate) {
         sessionManager.requireRole(Role.STAFF);
         if (endDate == null) {
             throw new ValidationException("Çıkış tarihi boş bırakılamaz.");
         }
-        // İleri tarihli çıkış yatağı hemen boşaltıp kapasite kuralını delerdi (bkz. transferStudent).
-        if (endDate.isAfter(LocalDate.now(clock))) {
-            throw new ValidationException(
-                    "Çıkış tarihi bugünden sonraki bir gün olamaz; çıkışı gerçekleştiği gün kaydedin.");
-        }
 
         return connections.inTransaction(connection -> {
             Placement currentActive = placementDao.findActiveByStudentId(connection, studentId)
                     .orElseThrow(() -> new ValidationException("Öğrencinin aktif bir oda yerleşimi bulunmuyor."));
+
+            // İleri tarihli çıkış yatağı hemen boşaltıp kapasite kuralını delerdi (bkz. transferStudent).
+            if (endDate.isAfter(latestClosingDate(currentActive))) {
+                throw new ValidationException(
+                        "Çıkış tarihi bugünden sonraki bir gün olamaz; çıkışı gerçekleştiği gün kaydedin.");
+            }
 
             if (endDate.isBefore(currentActive.getStartDate())) {
                 throw new ValidationException(

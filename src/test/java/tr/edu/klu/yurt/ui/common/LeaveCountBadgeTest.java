@@ -37,13 +37,14 @@ class LeaveCountBadgeTest {
     Path tempDir;
 
     private final SessionManager session = SessionManager.getInstance();
+    private TestDatabase database;
     private LeaveRequestEventPublisher publisher;
     private LeaveRequestService service;
     private AuthService authService;
 
     @BeforeEach
     void setUp() {
-        TestDatabase database = TestDatabase.create(tempDir);
+        database = TestDatabase.create(tempDir);
         new DemoDataSeeder(database).seedIfEmpty();
         publisher = new LeaveRequestEventPublisher();
         service = new LeaveRequestService(database, session, publisher, CLOCK);
@@ -99,11 +100,39 @@ class LeaveCountBadgeTest {
 
     @Test
     void badgeHidesItselfWhenCountCannotBeRead() {
-        // Oturum yokken servis AccessDeniedException fırlatır: rozet gizlenir, hata yayılmaz.
+        createRequestAs("ogrenci1", TODAY.plusDays(2));
+        authService.login("personel", DEMO_STAFF_PASSWORD);
         LeaveCountBadge badge = new LeaveCountBadge(publisher, service::countPendingRequests);
         badge.activate();
+        assertEquals("1", badge.textProperty().get());
+
+        // Personel oturumu kapandıktan sonra gelen olayda sayı okunamaz (AccessDeniedException):
+        // rozet hata yaymadan gizlenir.
+        session.logout();
+        createRequestAs("ogrenci2", TODAY.plusDays(5));
         assertEquals("", badge.textProperty().get());
         badge.dispose();
+    }
+
+    @Test
+    void refreshRereadsCountWithoutAnEventOnlyWhileActive() {
+        LeaveRequest request = createRequestAs("ogrenci1", TODAY.plusDays(2));
+        authService.login("personel", DEMO_STAFF_PASSWORD);
+        LeaveCountBadge badge = new LeaveCountBadge(publisher, service::countPendingRequests);
+        badge.activate();
+        assertEquals("1", badge.textProperty().get());
+
+        // Olay yayınlamayan bir değişiklik (ör. öğrenci silinince talebin de silinmesi): ayrı bir
+        // yayıncıyla yapılan karar bu rozete olay göndermez; menü geçişindeki refresh() sayıyı düzeltir.
+        new LeaveRequestService(database, session, new LeaveRequestEventPublisher(), CLOCK)
+                .approveRequest(request.getId(), null);
+        assertEquals("1", badge.textProperty().get(), "olay gelmeden rozet değişmez");
+        badge.refresh();
+        assertEquals("", badge.textProperty().get());
+
+        badge.dispose();
+        badge.refresh();
+        assertEquals("", badge.textProperty().get(), "dispose sonrası refresh etkisiz");
     }
 
     private LeaveRequest createRequestAs(String username, LocalDate start) {

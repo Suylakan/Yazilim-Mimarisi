@@ -146,8 +146,8 @@ mvn test            # testleri çalıştırır
 
 ### Testler
 
-`mvn test` 175 otomatik testi çalıştırır. Testler gerçek veritabanına dokunmaz; her test geçici
-bir SQLite dosyası kullanır. Kapsanan başlıca konular:
+`mvn test` 175 otomatik testi çalıştırır. Testler gerçek veritabanına dokunmaz: şema testleri bellek içi SQLite,
+DAO/servis/arayüz testleri geçici bir veritabanı dosyası kullanır. Kapsanan başlıca konular:
 
 - Tüm iş kuralları: oda kapasitesi, tek aktif yerleşim, oda değişikliğinin atomik olması (hata
   olursa geri alınması), izin tarih kuralları, çakışan izin, sonuçlanmış talebin değiştirilememesi

@@ -17,6 +17,13 @@ public interface MenuBadge {
     /** Ana ekran açılınca çağrılır: güncel değeri yükler ve değişiklikleri dinlemeye başlar. */
     void activate();
 
+    /**
+     * Değeri yeniden okur. Rozet olaylarla güncellenir; ana ekran ayrıca her menü geçişinde bunu
+     * çağırır, böylece olay yayınlamayan bir değişiklik (ör. öğrenci silinince talebinin de silinmesi)
+     * sayacı kalıcı olarak eskitmez.
+     */
+    void refresh();
+
     /** Oturum kapanırken çağrılır: dinlemeyi bırakır (bellek sızıntısı önlenir). */
     void dispose();
 }

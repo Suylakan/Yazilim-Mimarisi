@@ -80,7 +80,10 @@ class UiSmokeTest {
     }
 
     @AfterEach
-    void clearSession() {
+    void clearSession() throws Exception {
+        // Gözlemcilerin Platform.runLater ile kuyruğa koyduğu yenilemeler, oturum ve geçici veritabanı
+        // hâlâ geçerliyken bitsin diye önce JavaFX kuyruğu boşaltılır.
+        onFxThread(() -> null);
         SessionManager.getInstance().logout();
     }
 

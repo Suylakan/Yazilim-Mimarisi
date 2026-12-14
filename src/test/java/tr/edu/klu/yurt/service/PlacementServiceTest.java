@@ -24,6 +24,7 @@ import tr.edu.klu.yurt.session.SessionManager;
 
 import java.nio.file.Path;
 import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.time.Clock;
 import java.time.LocalDate;
@@ -239,6 +240,38 @@ class PlacementServiceTest {
         Placement ended = placementService.endActivePlacement(s1, TODAY);
         assertEquals(TODAY, ended.getEndDate());
         assertTrue(placementService.assignStudentToRoom(s3, doubleRoom.getId(), TODAY).isActive());
+    }
+
+    @Test
+    void futureStartIsRejectedAndLegacyFuturePlacementCanBeClosedOnItsStartDate() {
+        Room room = findRoom("A Blok", "101");
+        List<StudentOverview> students = studentService.listStudents();
+        long sid = students.get(0).student().getId();
+
+        // Yerleştirme de "gerçekleştiği gün" kaydedilir: ileri tarihli başlangıç reddedilir, bugün geçerlidir.
+        ValidationException future = assertThrows(ValidationException.class,
+                () -> placementService.assignStudentToRoom(sid, room.getId(), TODAY.plusDays(1)));
+        assertTrue(future.getMessage().contains("bugünden sonraki"));
+        assertTrue(placementService.assignStudentToRoom(sid, room.getId(), TODAY).isActive());
+
+        // Kural eklenmeden önce kaydedilmiş, başlangıcı ileri tarihli bir yerleşim: başlangıç gününde
+        // kapatılabilmeli (aksi hâlde o güne kadar ne sonlandırılabilir ne de taşınabilirdi).
+        long other = students.get(1).student().getId();
+        LocalDate legacyStart = TODAY.plusDays(10);
+        database.inTransaction(connection -> {
+            try (PreparedStatement statement = connection.prepareStatement(
+                    "INSERT INTO placements (student_id, room_id, start_date) VALUES (?, ?, ?)")) {
+                statement.setLong(1, other);
+                statement.setLong(2, room.getId());
+                statement.setString(3, legacyStart.toString());
+                return statement.executeUpdate();
+            }
+        });
+        assertThrows(ValidationException.class,
+                () -> placementService.endActivePlacement(other, legacyStart.plusDays(1)));
+        Placement closed = placementService.endActivePlacement(other, legacyStart);
+        assertEquals(legacyStart, closed.getEndDate());
+        assertEquals(1, placementService.listActivePlacementsByRoom(room.getId()).size(), "yalnızca bugünkü yerleşim kalır");
     }
 
     @Test

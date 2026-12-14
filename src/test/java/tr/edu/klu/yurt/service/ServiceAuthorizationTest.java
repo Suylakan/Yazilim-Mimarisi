@@ -100,6 +100,7 @@ class ServiceAuthorizationTest {
     private RoomService roomService;
     private PlacementService placementService;
     private LeaveRequestService leaveRequestService;
+    private StudentPortalService studentPortalService;
     private List<LeaveRequestEvent> events;
     private final SessionManager session = SessionManager.getInstance();
 
@@ -126,7 +127,8 @@ class ServiceAuthorizationTest {
         authService = new AuthService(new UserDao(database), new PasswordHasher(), session);
         studentService = new StudentService(database, session);
         roomService = new RoomService(database, session);
-        placementService = new PlacementService(database, session);
+        placementService = new PlacementService(database, session, FIXED_CLOCK);
+        studentPortalService = new StudentPortalService(database, session);
         LeaveRequestEventPublisher publisher = new LeaveRequestEventPublisher();
         events = new ArrayList<>();
         publisher.subscribe(events::add);
@@ -266,7 +268,8 @@ class ServiceAuthorizationTest {
     @Test
     void authorizationMatrixCoversEveryPublicServiceMethod() {
         Set<String> publicMethods = Stream.of(
-                        StudentService.class, RoomService.class, PlacementService.class, LeaveRequestService.class)
+                        StudentService.class, RoomService.class, PlacementService.class, LeaveRequestService.class,
+                        StudentPortalService.class)
                 .flatMap(type -> Arrays.stream(type.getDeclaredMethods())
                         .filter(ServiceAuthorizationTest::isPublicInstanceMethod)
                         .map(method -> type.getSimpleName() + "." + method.getName()))
@@ -356,7 +359,14 @@ class ServiceAuthorizationTest {
                         TODAY.plusDays(1), TODAY.plusDays(3), "Aile ziyareti")),
                 op("LeaveRequestService.listMyRequests", () -> leaveRequestService.listMyRequests()),
                 op("LeaveRequestService.cancelMyRequest",
-                        () -> leaveRequestService.cancelMyRequest(pendingRequestId)));
+                        () -> leaveRequestService.cancelMyRequest(pendingRequestId)),
+                // StudentPortalService (Aşama 6): öğrenci yalnızca kendi profil/oda bilgisine erişir
+                op("StudentPortalService.getMyProfile", () -> studentPortalService.getMyProfile()),
+                op("StudentPortalService.updateMyProfile", () -> studentPortalService.updateMyProfile(
+                        "ahmet.kaya@ornek.edu.tr", "0555 111 22 33", "Kırklareli")),
+                op("StudentPortalService.changeMyPassword", () -> studentPortalService.changeMyPassword(
+                        DEMO_STUDENT_PASSWORD, "YeniSifre123", "YeniSifre123")),
+                op("StudentPortalService.getMyRoomInfo", () -> studentPortalService.getMyRoomInfo()));
     }
 
     // ------------------------------------------------------------------

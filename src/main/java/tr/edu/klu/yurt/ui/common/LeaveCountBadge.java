@@ -71,7 +71,11 @@ public class LeaveCountBadge implements MenuBadge, LeaveRequestObserver {
         refresh();
     }
 
-    private void refresh() {
+    @Override
+    public void refresh() {
+        if (!active) {
+            return;
+        }
         try {
             long count = counter.getAsLong();
             text.set(count > 0 ? String.valueOf(count) : "");
