@@ -180,8 +180,8 @@ Giriş; kullanıcı adı, e-posta veya öğrenci numarasıyla yapılabilir.
 
 Mevcut katmanlı mimari ve tasarım desenleri korunarak sonraki sürümlerde eklenebilecek planlı iyileştirmeler:
 
-- **Kurulum Paketi (Executable):** `jpackage` ile ayrıca Java kurulumu gerektirmeyen Windows (`.exe` / `.msi`) ve macOS/Linux paketlerinin üretilip GitHub Releases üzerinden dağıtılması
-- **Öğrenci Profil Fotoğrafı / Avatar Seçimi:** Öğrencilerin profil ekranından fotoğraf yükleyebilmesi veya hazır avatar seçebilmesi
-- **Rapor Dışa Aktarma:** Oda doluluk oranları, öğrenci listeleri ve izin kayıtlarının PDF / Excel (`.xlsx`) formatında dışa aktarılması
-- **Otomatik Bildirimler:** İzin talebi sonuçlandığında mevcut Observer altyapısına yeni bir gözlemci eklenerek e-posta veya masaüstü bildirimi gönderilmesi
-- **Veritabanı Yedekleme ve Geri Yükleme:** Personel panelinden tek tıkla SQLite veritabanı yedeği alma ve geri yükleme
+- [ ] **Kurulum Paketi** — `jpackage` ile Java gerektirmeyen Windows/macOS/Linux dağıtımı
+- [ ] **Profil Fotoğrafı / Avatar** — Öğrenci profili için fotoğraf yükleme veya avatar seçimi
+- [ ] **Rapor Dışa Aktarma** — Doluluk, öğrenci ve izin listeleri için PDF / Excel çıktısı
+- [ ] **Otomatik Bildirimler** — Mevcut Observer yapısıyla e-posta ve masaüstü bildirimi
+- [ ] **Veritabanı Yedekleme** — Personel panelinden tek tıkla SQLite yedek alma ve geri 
