@@ -83,6 +83,7 @@ public class PlacementsView {
 
         TabPane tabs = new TabPane(createPlacementsTab(), createOccupancyTab());
         tabs.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
+        tabs.getSelectionModel().selectedItemProperty().addListener((obs, oldTab, newTab) -> refreshAll());
         VBox.setVgrow(tabs, Priority.ALWAYS);
 
         VBox page = Views.page(
@@ -202,7 +203,7 @@ public class PlacementsView {
         selectedRoomOccupantsLabel.getStyleClass().add("soft-panel");
         selectedRoomOccupantsLabel.setMaxWidth(Double.MAX_VALUE);
 
-        VBox content = new VBox(12, occupancyTable, selectedRoomOccupantsLabel);
+        VBox content = new VBox(12, selectedRoomOccupantsLabel, occupancyTable);
         content.setPadding(new Insets(12, 0, 0, 0));
         return new Tab("Oda Doluluk Durumu", content);
     }
@@ -513,6 +514,7 @@ public class PlacementsView {
                     ? placementService.listAllPlacements()
                     : placementService.listActivePlacements();
             placementTable.setItems(FXCollections.observableArrayList(rows));
+            placementTable.refresh();
         } catch (AppException e) {
             showError(e.getMessage());
         }
@@ -523,13 +525,17 @@ public class PlacementsView {
             Room previousSelection = occupancyTable.getSelectionModel().getSelectedItem();
             List<Room> rooms = placementService.listRoomsWithOccupancy();
             occupancyTable.setItems(FXCollections.observableArrayList(rooms));
+            occupancyTable.refresh();
             if (previousSelection != null) {
                 rooms.stream()
                         .filter(r -> r.getId() == previousSelection.getId())
                         .findFirst()
-                        .ifPresent(r -> occupancyTable.getSelectionModel().select(r));
+                        .ifPresentOrElse(r -> {
+                            occupancyTable.getSelectionModel().select(r);
+                            showOccupantsForRoom(r);
+                        }, () -> showOccupantsForRoom(null));
             } else {
-                selectedRoomOccupantsLabel.setText("Odadaki öğrencileri görmek için listeden bir oda seçin.");
+                showOccupantsForRoom(null);
             }
         } catch (AppException e) {
             showError(e.getMessage());

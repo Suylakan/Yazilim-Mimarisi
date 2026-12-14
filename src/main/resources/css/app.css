@@ -8,11 +8,11 @@
 
 .root {
     /* Marka */
-    -color-primary: #4f46e5;
-    -color-primary-hover: #4338ca;
-    -color-primary-pressed: #3730a3;
-    -color-primary-soft: #eef2ff;
-    -color-primary-border: #c7d2fe;
+    -color-primary: #1e40af;
+    -color-primary-hover: #1e3a8a;
+    -color-primary-pressed: #172554;
+    -color-primary-soft: #eff6ff;
+    -color-primary-border: #bfdbfe;
 
     /* Yüzeyler ve kenarlıklar */
     -color-bg: #f1f5f9;
@@ -37,13 +37,13 @@
     -color-warning: #d97706;
 
     /* JavaFX (Modena) temel renkleri: odak halkası, seçim, varsayılan metin */
-    -fx-accent: #4f46e5;
-    -fx-focus-color: #6366f1;
-    -fx-faint-focus-color: #6366f126;
+    -fx-accent: #1e40af;
+    -fx-focus-color: #2563eb;
+    -fx-faint-focus-color: #2563eb26;
     -fx-dark-text-color: #0f172a;
     -fx-mid-text-color: #334155;
     -fx-background: #f1f5f9;
-    -fx-selection-bar-non-focused: #e0e7ff;
+    -fx-selection-bar-non-focused: #dbeafe;
 
     -fx-font-family: "Segoe UI", "Inter", "Helvetica Neue", Arial, sans-serif;
     -fx-font-size: 14px;
@@ -91,7 +91,7 @@
 .hero-check {
     -fx-min-width: 18; -fx-pref-width: 18; -fx-max-width: 18;
     -fx-min-height: 18; -fx-pref-height: 18; -fx-max-height: 18;
-    -fx-background-color: #a5b4fc;
+    -fx-background-color: #93c5fd;
 }
 
 /* ---------------------------------------------------------------------
@@ -167,11 +167,11 @@
     -fx-background-color: -color-primary;
     -fx-border-color: -color-primary;
     -fx-text-fill: white;
-    -fx-effect: dropshadow(gaussian, rgba(79, 70, 229, 0.25), 8, 0, 0, 2);
+    -fx-effect: dropshadow(gaussian, rgba(30, 64, 175, 0.16), 6, 0, 0, 2);
 }
 .primary-button:hover, .button:default:hover { -fx-background-color: -color-primary-hover; -fx-border-color: -color-primary-hover; }
 .primary-button:pressed, .button:default:pressed { -fx-background-color: -color-primary-pressed; }
-.primary-button:focused, .button:default:focused { -fx-border-color: #a5b4fc; }
+.primary-button:focused, .button:default:focused { -fx-border-color: #93c5fd; }
 
 .secondary-button {
     -fx-background-color: -color-surface;
@@ -197,13 +197,13 @@
     -fx-padding: 8 10;
     -fx-text-fill: -color-text;
     -fx-prompt-text-fill: -color-subtle;
-    -fx-highlight-fill: #c7d2fe;
+    -fx-highlight-fill: #bfdbfe;
     -fx-highlight-text-fill: -color-text;
 }
 .text-field:hover, .password-field:hover { -fx-background-color: -color-subtle, white; }
 .text-field:focused, .password-field:focused {
     -fx-background-color: -fx-focus-color, white;
-    -fx-effect: dropshadow(gaussian, rgba(99, 102, 241, 0.22), 6, 0.4, 0, 0);
+    -fx-effect: dropshadow(gaussian, rgba(37, 99, 235, 0.18), 6, 0.4, 0, 0);
 }
 
 .text-area {
@@ -212,11 +212,11 @@
     -fx-background-radius: 8, 7;
     -fx-text-fill: -color-text;
     -fx-prompt-text-fill: -color-subtle;
-    -fx-highlight-fill: #c7d2fe;
+    -fx-highlight-fill: #bfdbfe;
 }
 .text-area:focused {
     -fx-background-color: -fx-focus-color, white;
-    -fx-effect: dropshadow(gaussian, rgba(99, 102, 241, 0.22), 6, 0.4, 0, 0);
+    -fx-effect: dropshadow(gaussian, rgba(37, 99, 235, 0.18), 6, 0.4, 0, 0);
 }
 .text-area .content { -fx-background-color: transparent; -fx-padding: 6 8; }
 .text-area .scroll-pane, .text-area .scroll-pane > .viewport { -fx-background-color: transparent; }
@@ -231,7 +231,7 @@
 .combo-box-base:hover { -fx-background-color: -color-subtle, white; }
 .combo-box-base:focused, .combo-box-base:showing {
     -fx-background-color: -fx-focus-color, white;
-    -fx-effect: dropshadow(gaussian, rgba(99, 102, 241, 0.22), 6, 0.4, 0, 0);
+    -fx-effect: dropshadow(gaussian, rgba(37, 99, 235, 0.18), 6, 0.4, 0, 0);
 }
 .combo-box-base > .arrow-button { -fx-background-color: transparent; -fx-padding: 0 10 0 6; }
 .combo-box-base > .arrow-button > .arrow { -fx-background-color: -color-muted; }
@@ -314,7 +314,7 @@
     -fx-cell-size: 40;
 }
 .table-row-cell:odd { -fx-background-color: #fbfcfe; }
-.table-row-cell:hover { -fx-background-color: #f5f7ff; }
+.table-row-cell:hover { -fx-background-color: #f1f5f9; }
 .table-row-cell:selected, .table-view:focused .table-row-cell:selected {
     -fx-background-color: -color-primary-soft;
     -fx-border-color: transparent transparent -color-primary-border transparent;
@@ -417,18 +417,18 @@
 
 /* Ana sayfa karşılama bandı */
 .welcome-banner {
-    -fx-background-color: linear-gradient(to right, #4f46e5, #7c3aed);
-    -fx-background-radius: 16;
+    -fx-background-color: linear-gradient(to right, #0f172a, #1e3a5f);
+    -fx-background-radius: 14;
     -fx-padding: 24 28;
-    -fx-effect: dropshadow(gaussian, rgba(79, 70, 229, 0.30), 18, 0, 0, 6);
+    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.14), 14, 0, 0, 4);
 }
 .banner-icon-box {
-    -fx-background-color: rgba(255, 255, 255, 0.18);
-    -fx-background-radius: 14;
+    -fx-background-color: rgba(255, 255, 255, 0.14);
+    -fx-background-radius: 12;
     -fx-min-width: 56; -fx-min-height: 56; -fx-max-width: 56; -fx-max-height: 56;
 }
 .banner-title { -fx-text-fill: white; -fx-font-size: 22px; -fx-font-weight: bold; }
-.banner-subtitle { -fx-text-fill: #e0e7ff; -fx-font-size: 14px; }
+.banner-subtitle { -fx-text-fill: #cbd5e1; -fx-font-size: 14px; }
 
 /* ---------------------------------------------------------------------
    Giriş ekranı
@@ -436,19 +436,19 @@
 
 .login-root { -fx-background-color: white; }
 .login-hero {
-    -fx-background-color: linear-gradient(to bottom right, #1e1b4b, #4338ca 55%, #7c3aed);
+    -fx-background-color: linear-gradient(to bottom right, #0f172a, #1e3a5f 65%, #1e40af);
     -fx-padding: 40 44;
     -fx-spacing: 14;
     -fx-min-width: 380;
     -fx-pref-width: 460;
 }
-.login-hero .brand-subtitle { -fx-text-fill: #c7d2fe; }
+.login-hero .brand-subtitle { -fx-text-fill: #cbd5e1; }
 .hero-title { -fx-text-fill: white; -fx-font-size: 30px; -fx-font-weight: bold; }
-.hero-text { -fx-text-fill: #e0e7ff; -fx-font-size: 15px; -fx-line-spacing: 3; }
+.hero-text { -fx-text-fill: #e2e8f0; -fx-font-size: 15px; -fx-line-spacing: 3; }
 .hero-features { -fx-spacing: 10; -fx-padding: 10 0 0 0; }
 .hero-feature { -fx-spacing: 10; }
 .hero-feature-text { -fx-text-fill: white; -fx-font-size: 14px; }
-.hero-footer { -fx-text-fill: #a5b4fc; -fx-font-size: 12px; }
+.hero-footer { -fx-text-fill: #94a3b8; -fx-font-size: 12px; }
 
 .login-form-side { -fx-background-color: white; -fx-padding: 32; -fx-min-width: 380; }
 .login-card { -fx-spacing: 10; -fx-padding: 8; }
@@ -463,7 +463,7 @@
 .shell, .main-column { -fx-background-color: -color-bg; }
 
 .sidebar {
-    -fx-background-color: linear-gradient(to bottom, #0f172a, #1e1b4b);
+    -fx-background-color: #0f172a;
     -fx-padding: 20 14 16 14;
     -fx-spacing: 4;
     -fx-pref-width: 248;
@@ -471,10 +471,9 @@
 }
 .brand { -fx-spacing: 12; -fx-padding: 2 6 18 6; }
 .brand-logo {
-    -fx-background-color: linear-gradient(to bottom right, #6366f1, #8b5cf6);
+    -fx-background-color: #1e40af;
     -fx-background-radius: 12;
     -fx-min-width: 40; -fx-min-height: 40; -fx-max-width: 40; -fx-max-height: 40;
-    -fx-effect: dropshadow(gaussian, rgba(99, 102, 241, 0.5), 12, 0, 0, 3);
 }
 .brand-title { -fx-text-fill: white; -fx-font-size: 16px; -fx-font-weight: bold; }
 .brand-subtitle { -fx-text-fill: #94a3b8; -fx-font-size: 12px; }
@@ -499,8 +498,7 @@
 .nav-button:hover .nav-icon { -fx-background-color: #e2e8f0; }
 
 .nav-button-active, .nav-button-active:hover {
-    -fx-background-color: linear-gradient(to right, #4f46e5, #6366f1);
-    -fx-effect: dropshadow(gaussian, rgba(79, 70, 229, 0.45), 12, 0, 0, 3);
+    -fx-background-color: #1e40af;
 }
 .nav-button-active .nav-label { -fx-text-fill: white; -fx-font-weight: bold; }
 .nav-button-active .nav-icon { -fx-background-color: white; }
@@ -531,7 +529,7 @@
     -fx-padding: 4 14 4 4;
 }
 .avatar {
-    -fx-background-color: linear-gradient(to bottom right, #6366f1, #8b5cf6);
+    -fx-background-color: #1e3a5f;
     -fx-background-radius: 999;
     -fx-text-fill: white;
     -fx-font-weight: bold;

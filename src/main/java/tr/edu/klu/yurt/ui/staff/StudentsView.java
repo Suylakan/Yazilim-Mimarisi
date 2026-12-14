@@ -139,26 +139,27 @@ public class StudentsView {
 
         TableColumn<StudentOverview, String> noCol = new TableColumn<>("Öğrenci No");
         noCol.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().student().getStudentNo()));
-        noCol.setPrefWidth(120);
+        noCol.setPrefWidth(105);
 
         TableColumn<StudentOverview, String> nameCol = new TableColumn<>("Ad Soyad");
         nameCol.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().student().getFullName()));
-        nameCol.setPrefWidth(160);
+        nameCol.setPrefWidth(140);
 
         TableColumn<StudentOverview, String> userCol = new TableColumn<>("Kullanıcı Adı");
         userCol.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().student().getUsername()));
-        userCol.setPrefWidth(120);
+        userCol.setPrefWidth(100);
 
         TableColumn<StudentOverview, String> emailCol = new TableColumn<>("E-posta");
         emailCol.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().student().getEmail()));
-        emailCol.setPrefWidth(190);
+        emailCol.setPrefWidth(170);
 
         TableColumn<StudentOverview, String> phoneCol = new TableColumn<>("Telefon");
         phoneCol.setCellValueFactory(d -> new SimpleStringProperty(Views.orDash(d.getValue().student().getPhone())));
-        phoneCol.setPrefWidth(130);
+        phoneCol.setPrefWidth(115);
 
         TableColumn<StudentOverview, String> roomCol = new TableColumn<>("Oda");
         roomCol.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().roomDisplay()));
+        roomCol.setPrefWidth(135);
 
         studentTable.getColumns().setAll(List.of(noCol, nameCol, userCol, emailCol, phoneCol, roomCol));
     }
@@ -169,6 +170,7 @@ public class StudentsView {
             StudentSearchStrategy strategy = searchStrategyBox.getValue();
             studentTable.setItems(FXCollections.observableArrayList(
                     studentService.searchStudents(strategy, searchField.getText())));
+            studentTable.refresh();
         } catch (AppException e) {
             showError(e.getMessage());
         }
@@ -384,6 +386,7 @@ public class StudentsView {
             } else {
                 studentTable.setItems(FXCollections.observableArrayList(studentService.listStudents()));
             }
+            studentTable.refresh();
         } catch (AppException e) {
             showError(e.getMessage());
         }
