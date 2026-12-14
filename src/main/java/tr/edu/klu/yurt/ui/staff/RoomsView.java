@@ -472,7 +472,7 @@ public class RoomsView {
     private static Label createDialogErrorLabel() {
         Label label = new Label();
         label.setWrapText(true);
-        label.setStyle("-fx-text-fill: #b3261e; -fx-background-color: #fdecea; -fx-background-radius: 6; -fx-padding: 8 10;");
+        Views.styleAsError(label);
         label.setVisible(false);
         label.setManaged(false);
         return label;
@@ -490,14 +490,14 @@ public class RoomsView {
 
     private void showError(String message) {
         statusLabel.setText(message);
-        statusLabel.setStyle("-fx-text-fill: #b3261e; -fx-background-color: #fdecea; -fx-background-radius: 6; -fx-padding: 8 10;");
+        Views.styleAsError(statusLabel);
         statusLabel.setVisible(true);
         statusLabel.setManaged(true);
     }
 
     private void showInfo(String message) {
         statusLabel.setText(message);
-        statusLabel.setStyle("-fx-text-fill: #1b5e20; -fx-background-color: #e8f5e9; -fx-background-radius: 6; -fx-padding: 8 10;");
+        Views.styleAsSuccess(statusLabel);
         statusLabel.setVisible(true);
         statusLabel.setManaged(true);
     }

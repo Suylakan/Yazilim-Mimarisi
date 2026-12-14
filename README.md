@@ -12,7 +12,7 @@ Kırklareli Üniversitesi Mühendislik Fakültesi, Yazılım Mühendisliği Böl
 Yurt öğrencilerinin profil, oda ve izin işlemlerini; yurt personelinin ise öğrenci, oda,
 yerleştirme ve izin taleplerini yönetebildiği bir Java masaüstü uygulamasıdır.
 
-> **Proje Durumu:** Aşama 1–7 tamamlandı: altyapı, veritabanı, giriş, rol bazlı ana ekranlar, bina/oda ve öğrenci CRUD, Strategy araması, yerleştirme, oda değişikliği, doluluk takibi, izin talepleri (State/Observer), öğrenci profil/şifre ve oda/oda arkadaşı ekranları, test tamamlama ve son entegrasyon (__TESTS__ otomatik test, şema yükseltme, modern arayüz teması). Class, ER, veritabanı şeması, Use-Case ve Sequence diyagramları ile tasarım deseni dokümanı hazır; sunum provası kaldı.
+> **Proje Durumu:** Aşama 1–7 tamamlandı: altyapı, veritabanı, giriş, rol bazlı ana ekranlar, bina/oda ve öğrenci CRUD, Strategy araması, yerleştirme, oda değişikliği, doluluk takibi, izin talepleri (State/Observer), öğrenci profil/şifre ve oda/oda arkadaşı ekranları, test tamamlama ve son entegrasyon (193 otomatik test, şema yükseltme, modern arayüz teması). Class, ER, veritabanı şeması, Use-Case ve Sequence diyagramları ile tasarım deseni dokümanı hazır; sunum provası kaldı.
 
 ## Ekip Üyeleri (Ekip 15)
 
@@ -66,13 +66,15 @@ Arayüz geliştirme, UML diyagramları ve README güncellemeleri ekipçe ortak y
 | Konu | Teknoloji |
 |---|---|
 | Dil | Java 21 |
-| Arayüz | JavaFX 21 (FXML) — masaüstü uygulaması |
+| Arayüz | JavaFX 21 (FXML) — masaüstü uygulaması, ortak CSS teması (`css/app.css`) |
 | Build | Maven |
 | Veritabanı | SQLite (ilişkisel, `sqlite-jdbc` ile saf JDBC) |
 | Test | JUnit 5 |
 
 Uygulama katmanlı mimariyle geliştirilmektedir:
 `Arayüz (JavaFX Controller) -> Servis (İş Kuralları) -> DAO (JDBC) -> SQLite`
+
+**Arayüz:** Koyu kenar çubuğu ve simgeli menü, kullanıcı kartlı üst çubuk, karşılama bandı, kart ve tablo bileşenleri; iki bölmeli giriş ekranı. Bekleyen izin talepleri menüde sayaçla gösterilir (Observer). Renkler ve bileşen stilleri tek bir tema dosyasındadır; diyaloglar dahil tüm pencerelere `ui/Theme` uygular, tarihler Türkçe biçimde (gg.aa.yyyy) gösterilir.
 
 ## Tasarım desenleri (özet)
 
@@ -91,11 +93,13 @@ Her desenin amacı, çözdüğü problem, projedeki sınıfları, sınıf ilişk
 
 | Diyagram | Durum | Sorumlu | Dosya |
 |---|---|---|---|
-| Class Diyagramı | ✅ Hazır | Harun Berke Öztürk | [class-diagram.md](docs/uml/class-diagram.md) (GitHub'da çizilmiş olarak görünür) |
+| Class Diyagramı | ✅ Hazır | Harun Berke Öztürk | [class-diagram.md](docs/uml/class-diagram.md) (GitHub'da çizilir) · [PDF](docs/uml/class-diagram.pdf) |
 | ER Diyagramı (Kavramsal) | ✅ Hazır | Enes Karaküp | [er-diagram.png](docs/uml/er-diagram.png) |
 | Veritabanı Şeması (İlişkisel) | ✅ Hazır | Enes Karaküp | [database-schema.png](docs/uml/database-schema.png) |
 | Use-Case Diyagramı | ✅ Hazır | Enes Karaküp | [use-case.png](docs/uml/use-case.png) |
 | Sequence Diyagramı | ✅ Hazır | Muhammed İsmail Darı | [sequence-diagram.png](docs/uml/sequence-diagram.png) |
+
+**PDF:** Tüm UML diyagramları (Class, Use-Case, Sequence, ER, veritabanı şeması) tek dosyada: [docs/uml/uml-diyagramlari.pdf](docs/uml/uml-diyagramlari.pdf)
 
 <details>
 <summary>ER Diyagramı önizlemesi</summary>
@@ -146,7 +150,7 @@ mvn test            # testleri çalıştırır
 
 ### Testler
 
-`mvn test` 175 otomatik testi çalıştırır. Testler gerçek veritabanına dokunmaz: şema testleri bellek içi SQLite,
+`mvn test` 193 otomatik testi çalıştırır. Testler gerçek veritabanına dokunmaz: şema testleri bellek içi SQLite,
 DAO/servis/arayüz testleri geçici bir veritabanı dosyası kullanır. Kapsanan başlıca konular:
 
 - Tüm iş kuralları: oda kapasitesi, tek aktif yerleşim, oda değişikliğinin atomik olması (hata

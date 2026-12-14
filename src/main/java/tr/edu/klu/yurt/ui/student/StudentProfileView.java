@@ -77,7 +77,7 @@ public class StudentProfileView {
 
         ScrollPane scrollPane = new ScrollPane(page);
         scrollPane.setFitToWidth(true);
-        scrollPane.setStyle("-fx-background-color: transparent; -fx-background: #f5f7fa;");
+        scrollPane.getStyleClass().add("page-scroll");
 
         loadProfile();
         return scrollPane;
@@ -238,8 +238,7 @@ public class StudentProfileView {
         VBox box = new VBox(10, children);
         box.setPadding(new Insets(16));
         box.setMaxWidth(680);
-        box.setStyle("-fx-background-color: white; -fx-border-color: #dde3ea; "
-                + "-fx-border-radius: 8; -fx-background-radius: 8;");
+        box.getStyleClass().add("card");
         return box;
     }
 
@@ -257,7 +256,7 @@ public class StudentProfileView {
 
     private static Label sectionTitle(String text) {
         Label label = new Label(text);
-        label.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #1f3a5f;");
+        label.getStyleClass().add("section-title");
         return label;
     }
 
@@ -269,21 +268,21 @@ public class StudentProfileView {
 
     private static Label valueLabel() {
         Label label = new Label("—");
-        label.setStyle("-fx-text-fill: #1f2937;");
+        label.getStyleClass().add("value-text");
         label.setWrapText(true);
         return label;
     }
 
     private void showError(String message) {
         statusLabel.setText(message);
-        statusLabel.setStyle("-fx-text-fill: #b3261e; -fx-background-color: #fdecea; -fx-background-radius: 6; -fx-padding: 8 10;");
+        Views.styleAsError(statusLabel);
         statusLabel.setVisible(true);
         statusLabel.setManaged(true);
     }
 
     private void showInfo(String message) {
         statusLabel.setText(message);
-        statusLabel.setStyle("-fx-text-fill: #1b5e20; -fx-background-color: #e8f5e9; -fx-background-radius: 6; -fx-padding: 8 10;");
+        Views.styleAsSuccess(statusLabel);
         statusLabel.setVisible(true);
         statusLabel.setManaged(true);
     }

@@ -3,6 +3,7 @@ package tr.edu.klu.yurt.ui.student;
 import javafx.scene.Node;
 import tr.edu.klu.yurt.model.Student;
 import tr.edu.klu.yurt.session.SessionManager;
+import tr.edu.klu.yurt.ui.common.Icons;
 import tr.edu.klu.yurt.ui.common.Views;
 import tr.edu.klu.yurt.ui.factory.HomePage;
 
@@ -33,8 +34,10 @@ public class StudentHomePage implements HomePage {
         info.put("E-posta", current.getEmail());
         info.put("Telefon", current.getPhone());
         info.put("Adres", current.getAddress());
-        return Views.page("Hoş geldin, " + current.getFirstName() + "!", "Öğrenci paneli",
-                Views.infoGrid(info),
-                Views.note("Profil, oda/oda arkadaşı ve izin talebi işlemlerini soldaki menüden yönetebilirsin."));
+        return Views.homePage("Hoş geldin, " + current.getFirstName() + "!",
+                "Öğrenci paneli · Profil, oda/oda arkadaşı ve izin talebi işlemlerini soldaki menüden yönetebilirsin.",
+                Icons.PROFILE,
+                Views.sectionTitle("Hesap bilgilerim"),
+                Views.infoGrid(info));
     }
 }

@@ -116,14 +116,13 @@ public class PlacementsView {
 
     private static VBox createStatCard(String title, Label valueLabel, Label subLabel) {
         Label titleLabel = new Label(title);
-        titleLabel.setStyle("-fx-text-fill: #5b6b7f; -fx-font-size: 12px; -fx-font-weight: bold;");
+        titleLabel.getStyleClass().add("stat-title");
 
-        valueLabel.setStyle("-fx-text-fill: #1f3a5f; -fx-font-size: 20px; -fx-font-weight: bold;");
-        subLabel.setStyle("-fx-text-fill: #6c7a89; -fx-font-size: 12px;");
+        valueLabel.getStyleClass().add("stat-value");
+        subLabel.getStyleClass().add("stat-sub");
 
         VBox card = new VBox(4, titleLabel, valueLabel, subLabel);
-        card.setStyle("-fx-background-color: white; -fx-border-color: #dde3ea; -fx-border-radius: 8;"
-                + " -fx-background-radius: 8; -fx-padding: 12 14;");
+        card.getStyleClass().addAll("card", "stat-card");
         return card;
     }
 
@@ -200,9 +199,7 @@ public class PlacementsView {
         VBox.setVgrow(occupancyTable, Priority.ALWAYS);
 
         selectedRoomOccupantsLabel.setWrapText(true);
-        selectedRoomOccupantsLabel.setStyle(
-                "-fx-background-color: white; -fx-border-color: #dde3ea; -fx-border-radius: 6;"
-                        + " -fx-background-radius: 6; -fx-padding: 10 12; -fx-text-fill: #33475b;");
+        selectedRoomOccupantsLabel.getStyleClass().add("soft-panel");
         selectedRoomOccupantsLabel.setMaxWidth(Double.MAX_VALUE);
 
         VBox content = new VBox(12, occupancyTable, selectedRoomOccupantsLabel);
@@ -572,7 +569,7 @@ public class PlacementsView {
     private static Label createDialogErrorLabel() {
         Label label = new Label();
         label.setWrapText(true);
-        label.setStyle("-fx-text-fill: #b3261e; -fx-background-color: #fdecea; -fx-background-radius: 6; -fx-padding: 8 10;");
+        Views.styleAsError(label);
         label.setVisible(false);
         label.setManaged(false);
         return label;
@@ -586,14 +583,14 @@ public class PlacementsView {
 
     private void showError(String message) {
         statusLabel.setText(message);
-        statusLabel.setStyle("-fx-text-fill: #b3261e; -fx-background-color: #fdecea; -fx-background-radius: 6; -fx-padding: 8 10;");
+        Views.styleAsError(statusLabel);
         statusLabel.setVisible(true);
         statusLabel.setManaged(true);
     }
 
     private void showInfo(String message) {
         statusLabel.setText(message);
-        statusLabel.setStyle("-fx-text-fill: #1b5e20; -fx-background-color: #e8f5e9; -fx-background-radius: 6; -fx-padding: 8 10;");
+        Views.styleAsSuccess(statusLabel);
         statusLabel.setVisible(true);
         statusLabel.setManaged(true);
     }

@@ -1,6 +1,7 @@
 package tr.edu.klu.yurt.ui.staff;
 
 import tr.edu.klu.yurt.service.LeaveRequestService;
+import tr.edu.klu.yurt.ui.common.Icons;
 import tr.edu.klu.yurt.ui.common.LeaveCountBadge;
 import tr.edu.klu.yurt.ui.factory.NavigationItem;
 import tr.edu.klu.yurt.ui.factory.RoleMenu;
@@ -17,10 +18,12 @@ public class StaffMenu implements RoleMenu {
         LeaveCountBadge pendingBadge = new LeaveCountBadge(
                 leaveRequests.getEventPublisher(), leaveRequests::countPendingRequests);
         return List.of(
-                new NavigationItem("Öğrenciler", () -> new StudentsView().createView()),
-                new NavigationItem("Odalar", () -> new RoomsView().createView()),
-                new NavigationItem("Yerleştirme", () -> new PlacementsView().createView()),
-                new NavigationItem("İzin Talepleri", () -> new LeaveRequestsView().createView(), pendingBadge),
-                new NavigationItem("İzinli Öğrenciler", () -> new OnLeaveStudentsView().createView()));
+                new NavigationItem("Öğrenciler", () -> new StudentsView().createView()).withIcon(Icons.STUDENTS),
+                new NavigationItem("Odalar", () -> new RoomsView().createView()).withIcon(Icons.ROOMS),
+                new NavigationItem("Yerleştirme", () -> new PlacementsView().createView()).withIcon(Icons.PLACEMENTS),
+                new NavigationItem("İzin Talepleri", () -> new LeaveRequestsView().createView(), pendingBadge)
+                        .withIcon(Icons.LEAVE_REQUESTS),
+                new NavigationItem("İzinli Öğrenciler", () -> new OnLeaveStudentsView().createView())
+                        .withIcon(Icons.ON_LEAVE));
     }
 }

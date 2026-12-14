@@ -138,10 +138,10 @@ public class MyLeaveRequestsView implements LeaveRequestObserver {
 
     private HBox createSummaryCards() {
         HBox row = new HBox(12,
-                createStatCard("Beklemede", pendingCountLabel, "#b26a00"),
-                createStatCard("Onaylandı", approvedCountLabel, "#1b5e20"),
-                createStatCard("Reddedildi", rejectedCountLabel, "#b3261e"),
-                createStatCard("İptal Edildi", cancelledCountLabel, "#5b6b7f"));
+                createStatCard("Beklemede", pendingCountLabel, "#d97706"),
+                createStatCard("Onaylandı", approvedCountLabel, "#059669"),
+                createStatCard("Reddedildi", rejectedCountLabel, "#dc2626"),
+                createStatCard("İptal Edildi", cancelledCountLabel, "#64748b"));
         for (Node card : row.getChildren()) {
             HBox.setHgrow(card, Priority.ALWAYS);
         }
@@ -150,19 +150,19 @@ public class MyLeaveRequestsView implements LeaveRequestObserver {
 
     private static VBox createStatCard(String title, Label valueLabel, String accentColor) {
         Label titleLabel = new Label(title);
-        titleLabel.setStyle("-fx-text-fill: #5b6b7f; -fx-font-size: 12px; -fx-font-weight: bold;");
-        valueLabel.setStyle("-fx-text-fill: " + accentColor + "; -fx-font-size: 20px; -fx-font-weight: bold;");
+        titleLabel.getStyleClass().add("stat-title");
+        valueLabel.getStyleClass().add("stat-value");
+        valueLabel.setStyle("-fx-text-fill: " + accentColor + ";");
 
         VBox card = new VBox(4, titleLabel, valueLabel);
         card.setPadding(new Insets(10, 14, 10, 14));
-        card.setStyle("-fx-background-color: white; -fx-border-color: #dde3ea; "
-                + "-fx-border-radius: 8; -fx-background-radius: 8;");
+        card.getStyleClass().add("card");
         return card;
     }
 
     private VBox createNewRequestCard() {
         Label cardTitle = new Label("Yeni İzin Talebi Oluştur");
-        cardTitle.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #1f3a5f;");
+        cardTitle.getStyleClass().add("section-title");
 
         startDatePicker.setMaxWidth(Double.MAX_VALUE);
         endDatePicker.setMaxWidth(Double.MAX_VALUE);
@@ -210,8 +210,7 @@ public class MyLeaveRequestsView implements LeaveRequestObserver {
 
         VBox card = new VBox(10, cardTitle, grid, actions);
         card.setPadding(new Insets(14));
-        card.setStyle("-fx-background-color: white; -fx-border-color: #dde3ea; "
-                + "-fx-border-radius: 8; -fx-background-radius: 8;");
+        card.getStyleClass().add("card");
         return card;
     }
 
@@ -394,17 +393,17 @@ public class MyLeaveRequestsView implements LeaveRequestObserver {
         LocalDate end = endDatePicker.getValue();
         if (start == null || end == null) {
             dayPreviewLabel.setText("Tarih aralığı seçin.");
-            dayPreviewLabel.setStyle("-fx-text-fill: #5b6b7f;");
+            Views.setTone(dayPreviewLabel, "text-muted");
             return;
         }
         if (start.isAfter(end)) {
             dayPreviewLabel.setText("Başlangıç tarihi bitiş tarihinden sonra olamaz.");
-            dayPreviewLabel.setStyle("-fx-text-fill: #b3261e; -fx-font-weight: bold;");
+            Views.setTone(dayPreviewLabel, "text-danger");
             return;
         }
         long days = ChronoUnit.DAYS.between(start, end) + 1;
         dayPreviewLabel.setText("Seçili süre: " + days + " gün");
-        dayPreviewLabel.setStyle("-fx-text-fill: #1f3a5f; -fx-font-weight: bold;");
+        Views.setTone(dayPreviewLabel, "text-strong");
     }
 
     private void clearForm() {
@@ -420,14 +419,14 @@ public class MyLeaveRequestsView implements LeaveRequestObserver {
 
     private void showError(String message) {
         statusLabel.setText(message);
-        statusLabel.setStyle("-fx-text-fill: #b3261e; -fx-background-color: #fdecea; -fx-background-radius: 6; -fx-padding: 8 10;");
+        Views.styleAsError(statusLabel);
         statusLabel.setVisible(true);
         statusLabel.setManaged(true);
     }
 
     private void showInfo(String message) {
         statusLabel.setText(message);
-        statusLabel.setStyle("-fx-text-fill: #1b5e20; -fx-background-color: #e8f5e9; -fx-background-radius: 6; -fx-padding: 8 10;");
+        Views.styleAsSuccess(statusLabel);
         statusLabel.setVisible(true);
         statusLabel.setManaged(true);
     }

@@ -122,7 +122,7 @@ public class OnLeaveStudentsView implements LeaveRequestObserver {
             loadRange();
         });
 
-        countLabel.setStyle("-fx-font-weight: bold; -fx-text-fill: #1f3a5f;");
+        countLabel.getStyleClass().add("text-strong");
 
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
@@ -134,8 +134,7 @@ public class OnLeaveStudentsView implements LeaveRequestObserver {
                 spacer, countLabel);
         bar.setAlignment(Pos.CENTER_LEFT);
         bar.setPadding(new Insets(12, 14, 12, 14));
-        bar.setStyle("-fx-background-color: white; -fx-border-color: #dde3ea; "
-                + "-fx-border-radius: 8; -fx-background-radius: 8;");
+        bar.getStyleClass().add("card");
         return bar;
     }
 
@@ -199,7 +198,7 @@ public class OnLeaveStudentsView implements LeaveRequestObserver {
 
     private void showError(String message) {
         statusLabel.setText(message);
-        statusLabel.setStyle("-fx-text-fill: #b3261e; -fx-background-color: #fdecea; -fx-background-radius: 6; -fx-padding: 8 10;");
+        Views.styleAsError(statusLabel);
         statusLabel.setVisible(true);
         statusLabel.setManaged(true);
     }

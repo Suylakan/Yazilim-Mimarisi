@@ -2,6 +2,7 @@ package tr.edu.klu.yurt.ui.staff;
 
 import javafx.scene.Node;
 import tr.edu.klu.yurt.model.Staff;
+import tr.edu.klu.yurt.ui.common.Icons;
 import tr.edu.klu.yurt.ui.common.Views;
 import tr.edu.klu.yurt.ui.factory.HomePage;
 
@@ -26,8 +27,10 @@ public class StaffHomePage implements HomePage {
         info.put("Kullanıcı Adı", staff.getUsername());
         info.put("E-posta", staff.getEmail());
         info.put("Telefon", staff.getPhone());
-        return Views.page("Hoş geldiniz, " + staff.getFullName(), "Personel paneli",
-                Views.infoGrid(info),
-                Views.note("Öğrenci, oda, yerleştirme ve izin işlemleri soldaki menüden yönetilir."));
+        return Views.homePage("Hoş geldiniz, " + staff.getFullName(),
+                "Personel paneli · Öğrenci, oda, yerleştirme ve izin işlemlerini soldaki menüden yönetebilirsiniz.",
+                Icons.BUILDING,
+                Views.sectionTitle("Hesap bilgileri"),
+                Views.infoGrid(info));
     }
 }

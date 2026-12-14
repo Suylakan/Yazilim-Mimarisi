@@ -7,6 +7,9 @@ import tr.edu.klu.yurt.config.DatabaseManager;
 import tr.edu.klu.yurt.config.DemoDataSeeder;
 import tr.edu.klu.yurt.exception.AppException;
 import tr.edu.klu.yurt.ui.Navigator;
+import tr.edu.klu.yurt.ui.Theme;
+
+import java.util.Locale;
 import tr.edu.klu.yurt.ui.common.Views;
 
 /** JavaFX uygulamasının giriş noktası: veritabanını hazırlar ve giriş ekranını açar. */
@@ -16,6 +19,12 @@ public class App extends Application {
 
     @Override
     public void start(Stage stage) {
+        // Tarih seçiciler ve tarih biçimleri Türkçe olsun (gg.aa.yyyy, Türkçe ay/gün adları). Yalnızca
+        // FORMAT kategorisi değiştirilir; toUpperCase() gibi metin dönüşümleri (i/İ sorunu) etkilenmez.
+        Locale.setDefault(Locale.Category.FORMAT, Locale.forLanguageTag("tr-TR"));
+        // Tema, ana pencere ve tüm diyaloglar (hata pencereleri dahil) için en başta kurulur.
+        Theme.installForAllWindows();
+
         DatabaseManager database;
         try {
             database = DatabaseManager.getInstance();

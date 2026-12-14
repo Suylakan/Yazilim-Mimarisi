@@ -4,26 +4,64 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.PasswordField?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
-<StackPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
-           fx:controller="tr.edu.klu.yurt.ui.login.LoginController"
-           styleClass="login-root">
+<HBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="tr.edu.klu.yurt.ui.login.LoginController"
+      styleClass="login-root">
 
-    <VBox styleClass="login-card" spacing="10" maxWidth="360" maxHeight="-Infinity">
-        <Label text="Yurt Yönetim Sistemi" styleClass="title"/>
-        <Label text="Devam etmek için giriş yapın" styleClass="subtitle"/>
-
-        <Label text="Kullanıcı adı, e-posta veya öğrenci no" styleClass="field-label"/>
-        <TextField fx:id="identifierField" promptText="ör. ogrenci1"/>
-
-        <Label text="Şifre" styleClass="field-label"/>
-        <PasswordField fx:id="passwordField" promptText="Şifreniz"/>
-
-        <Label fx:id="errorLabel" styleClass="error-label" wrapText="true" visible="false" managed="false"/>
-
-        <Button text="Giriş Yap" defaultButton="true" onAction="#onLogin"
-                styleClass="primary-button" maxWidth="Infinity"/>
+    <!-- Sol: marka paneli -->
+    <VBox styleClass="login-hero" HBox.hgrow="ALWAYS">
+        <HBox styleClass="brand" alignment="CENTER_LEFT">
+            <StackPane styleClass="brand-logo">
+                <Region styleClass="icon,brand-icon,icon-building"/>
+            </StackPane>
+            <VBox>
+                <Label text="Yurt Yönetim Sistemi" styleClass="brand-title"/>
+                <Label text="Kırklareli Üniversitesi" styleClass="brand-subtitle"/>
+            </VBox>
+        </HBox>
+        <Region VBox.vgrow="ALWAYS"/>
+        <Label text="Yurt işleriniz tek ekranda." styleClass="hero-title" wrapText="true"/>
+        <Label text="Öğrenciler oda ve izin bilgilerini takip eder; personel öğrenci, oda, yerleştirme ve izin taleplerini yönetir."
+               styleClass="hero-text" wrapText="true"/>
+        <VBox styleClass="hero-features">
+            <HBox styleClass="hero-feature" alignment="CENTER_LEFT">
+                <Region styleClass="icon,hero-check,icon-check"/>
+                <Label text="Oda yerleştirme ve doluluk takibi" styleClass="hero-feature-text"/>
+            </HBox>
+            <HBox styleClass="hero-feature" alignment="CENTER_LEFT">
+                <Region styleClass="icon,hero-check,icon-check"/>
+                <Label text="İzin talebi, onay ve bildirimler" styleClass="hero-feature-text"/>
+            </HBox>
+            <HBox styleClass="hero-feature" alignment="CENTER_LEFT">
+                <Region styleClass="icon,hero-check,icon-check"/>
+                <Label text="Rol bazlı güvenli erişim" styleClass="hero-feature-text"/>
+            </HBox>
+        </VBox>
+        <Region VBox.vgrow="ALWAYS"/>
+        <Label text="Yazılım Mimarisi ve Tasarımı · PRJ-2" styleClass="hero-footer"/>
     </VBox>
-</StackPane>
+
+    <!-- Sağ: giriş formu -->
+    <StackPane styleClass="login-form-side" HBox.hgrow="ALWAYS">
+        <VBox styleClass="login-card" maxWidth="360" maxHeight="-Infinity">
+            <Label text="Tekrar hoş geldiniz" styleClass="login-title"/>
+            <Label text="Devam etmek için hesabınıza giriş yapın." styleClass="login-subtitle"/>
+
+            <Label text="Kullanıcı adı, e-posta veya öğrenci no" styleClass="field-label"/>
+            <TextField fx:id="identifierField" promptText="ör. ogrenci1"/>
+
+            <Label text="Şifre" styleClass="field-label"/>
+            <PasswordField fx:id="passwordField" promptText="Şifreniz"/>
+
+            <Label fx:id="errorLabel" styleClass="error-label" wrapText="true" visible="false" managed="false"/>
+
+            <Button text="Giriş Yap" defaultButton="true" onAction="#onLogin"
+                    styleClass="primary-button,login-button" maxWidth="Infinity"/>
+        </VBox>
+    </StackPane>
+</HBox>

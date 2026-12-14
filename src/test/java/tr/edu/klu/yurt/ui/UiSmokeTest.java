@@ -129,11 +129,15 @@ class UiSmokeTest {
             Shell shell = loadShell();
             new Scene(shell.root()); // gerçek uygulamadaki gibi: sayfa sahneye girince abone olur
             Button leaveButton = shell.menuButton("İzin Talepleri");
-            Label badge = (Label) leaveButton.getGraphic();
+            Label badge = (Label) leaveButton.getGraphic().lookup(".nav-badge");
             assertEquals("1", badge.getText());
             assertTrue(badge.isVisible());
 
             leaveButton.fire();
+            // Sayfa kaydırma alanının içinde: ScrollPane içeriğini sahneye ilk CSS/yerleşim adımında
+            // ekler. Gerçek uygulamada bu, kullanıcı tıklayamadan bir sonraki çizim adımında olur.
+            shell.root().applyCss();
+            shell.root().layout();
             assertEquals(before + 2, shared.observerCount(), "rozet + açık İzin Talepleri sayfası");
 
             // Karar başka bir bileşenden (servis) verilir; rozet yalnızca olayla güncellenir.
@@ -154,7 +158,8 @@ class UiSmokeTest {
             Pane content = (Pane) shell.root().lookup("#contentArea");
             List<String> titles = menu.getChildren().stream().map(node -> ((Button) node).getText()).toList();
             assertEquals(expectedTitles, titles);
-            assertEquals(user.getDisplayName(), ((Label) shell.root().lookup("#userLabel")).getText());
+            assertEquals(user.getFullName(), ((Label) shell.root().lookup("#userLabel")).getText());
+            assertEquals(user.getRole().getDisplayName(), ((Label) shell.root().lookup("#roleLabel")).getText());
 
             // Her menü öğesi açılabilmeli ve içerik alanına tek bir görünüm koymalı.
             for (var node : menu.getChildren()) {

@@ -180,17 +180,17 @@ src/main/java/tr/edu/klu/yurt/
                                  StudentPortalService
     service/search/           ✅ SearchStrategy, StudentSearchStrategy + 4 strateji, RoomSearchStrategy + 2 strateji
     event/                    ✅ LeaveRequestEvent, LeaveRequestObserver, LeaveRequestEventPublisher
-    ui/                       ✅ Navigator (ekran geçişi)
+    ui/                       ✅ Navigator (ekran geçişi), Theme (CSS temasını ana pencere + tüm diyaloglara uygular)
     ui/login/, ui/shell/      ✅ LoginController, MainShellController
     ui/factory/               ✅ RoleViewFactory (Abstract Factory) + HomePage, RoleMenu, NavigationItem,
                                  MenuBadge, StudentViewFactory, StaffViewFactory, RoleViewFactories
     ui/student/, ui/staff/    ✅ HomePage/Menu + StudentsView, RoomsView, PlacementsView, LeaveRequestsView,
                                  OnLeaveStudentsView, MyLeaveRequestsView, StudentProfileView, MyRoomView
-    ui/common/                ✅ Views (sayfa, bilgi kartı, yer tutucu, Türkçe diyalog düğmeleri, confirm),
-                                 LeaveCountBadge (Observer: menü sayacı)
+    ui/common/                ✅ Views (sayfa, ana sayfa bandı, bilgi kartı, mesaj/ton stilleri, Türkçe diyalog
+                                 düğmeleri, confirm), Icons (CSS simge sınıfları), LeaveCountBadge (Observer: menü sayacı)
 src/main/resources/
     fxml/ (login, main-shell)  css/app.css  db/schema.sql (v2)  db/seed.sql  db/migrations/  app.properties
-src/test/java/...             ✅ JUnit 5 (__TESTS__ test; UiSmokeTest JavaFX'i başlatır, ekran yoksa atlanır)
+src/test/java/...             ✅ JUnit 5 (193 test; UiSmokeTest JavaFX'i başlatır, ekran yoksa atlanır)
 docs/uml/                     ✅ class-diagram.md (Mermaid) + class-diagram.pdf, uml-diyagramlari.pdf (tüm diyagramlar),
                                  er-diagram.png, database-schema.png, use-case.png, sequence-diagram.png (+ .puml)
 docs/design-patterns.md       ✅ 6 tasarım deseni + 4 abstract class dokümanı
@@ -222,6 +222,14 @@ README.md                     ✅ ekip, görev dağılımı, yol haritası, dese
   `Clock` ile çalışır; testler sabit saat (`Clock.fixed`) kullanır. Yerleşim kuralı: çıkış ve oda
   değişikliği tarihi bugünden ileri olamaz (aktif yerleşim = `end_date IS NULL`; ileri tarihli bitiş
   yatağı hemen boşaltıp kapasite kuralını delerdi).
+- **Tasarım (modern tema):** Görünüm yalnızca `css/app.css`'tedir; renkler `.root` üzerinde
+  `-color-*` değişkenleridir (indigo vurgu, slate griler). Ekranlarda satır içi `setStyle` kullanılmaz
+  (tek istisna: istatistik kartı vurgu rengi). Hazır sınıflar: `card`, `stat-card/stat-title/stat-value/stat-sub`,
+  `section-title`, `soft-panel`, `primary-button`, `secondary-button`, `danger-button`, `text-muted/strong/danger`.
+  Mesaj kutuları `Views.styleAsError(label)` / `Views.styleAsSuccess(label)`, ton değişimi `Views.setTone(...)`.
+  Menü simgesi `NavigationItem.withIcon(Icons.X)`; yeni simge = `Icons`'a sabit + CSS'e `-fx-shape` (SVG yolu).
+  Ana ekran her sayfayı kaydırma alanına koyar; tablolar en az 170 px yüksekliktedir. Tarih biçimi için
+  `App` yalnızca `Locale.Category.FORMAT`'ı tr-TR yapar (metin dönüşümleri etkilenmez).
 - Diyaloglarda JavaFX'in hazır `ButtonType.OK/CANCEL/CLOSE` düğmeleri kullanılmaz (Türkçe çevirileri
   yok, "OK/Cancel" görünür): `Views.YES`, `Views.CANCEL`, `Views.CLOSE`, `Views.OK` ve onay için
   `Views.confirm(başlık, üst metin, mesaj)` kullanılır.
@@ -253,7 +261,7 @@ README.md                     ✅ ekip, görev dağılımı, yol haritası, dese
 | 4 | Yerleştirme ve oda değişikliği; kapasite + tek aktif yerleşim kuralları; doluluk görünümü | Enes Karaküp | ✅ PR #2 (`bed69d6`) |
 | 5 | İzin talepleri: State + Observer; öğrenci talep/iptal ekranı, personel onay/red, tarih aralığında izinliler; şema v2 (`CANCELLED`); 22 yeni test (toplam 77) | Muhammed İsmail Darı | ✅ PR #3 (`e51c7f8`) |
 | 6 | Öğrenci profil/şifre ve oda/oda arkadaşı ekranları (`StudentPortalService`, `StudentPortalDao`), sıkı yetki/gizlilik sınırları, `StudentHomePage` cilası; 8 yeni test (toplam 85) | Muhammed İsmail Darı | ✅ PR #5 (`fffe06f`) |
-| 7 | Testler: herkes kendi fazının testlerini o fazda yazar; Faz 7'de eksik iş kuralı / state testleri tamamlanır, tüm paket yeşil, son entegrasyon | Suylakan (koordinasyon) | ✅ dal `asama-7-8-test-class-diagram`: bağımsız denetim (24 doğrulanmış bulgu) → 98 yeni test (77 → 175; yetki matrisi, rollback, sınır tarihleri, Türkçe sıralama, DB kısıtları, Observer yaşam döngüsü); entegrasyon düzeltmeleri: şema v1→v2 göçü, Observer menü sayacı (`LeaveCountBadge`), çıkışta gözlemci sızıntısı, ileri tarihli çıkışla kapasite aşımı, Türkçe diyalog düğmeleri, kapasite alanı, izin ekranında görünmeyen talebe karar, `LeaveSummary` switch'i, UiSmokeTest'in gerçek DB'ye dokunması. Faz 6 birleşince son kontrol |
+| 7 | Testler: herkes kendi fazının testlerini o fazda yazar; Faz 7'de eksik iş kuralı / state testleri tamamlanır, tüm paket yeşil, son entegrasyon | Suylakan (koordinasyon) | ✅ dal `asama-7-8-test-class-diagram`: iki bağımsız denetim (24 + 7 doğrulanmış bulgu) → 77 → 193 test (yetki matrisi Aşama 6 dahil, rollback, sınır tarihleri, Türkçe sıralama, DB kısıtları, şema göçü, Observer yaşam döngüsü); entegrasyon düzeltmeleri: şema v1→v2 göçü, Observer menü sayacı (`LeaveCountBadge`), çıkışta gözlemci sızıntısı, yerleşim tarih kuralı (ileri tarihli yerleştirme/çıkış/değişiklik yok), Türkçe diyalog düğmeleri, kapasite alanı, izin ekranında görünmeyen talebe karar, `LeaveSummary` switch'i, UiSmokeTest'in gerçek DB'ye dokunması; Aşama 6 birleştirildi; **modern arayüz teması** (`css/app.css`, `ui/Theme`, `ui/common/Icons`, iki bölmeli giriş, koyu kenar çubuğu, kaydırılabilir sayfalar, Türkçe tarih biçimi) |
 | 8 | UML + doküman: Class diagram + README (Suylakan), ER + Veritabanı + Use-Case (Enes), Sequence + `docs/design-patterns.md` (Muhammed); sunum provası | Üçü | 🔄 Tüm diyagramlar ✅ (Class: `docs/uml/class-diagram.md` + PDF; ER, Veritabanı, Use-Case, Sequence; tümü `docs/uml/uml-diyagramlari.pdf`), `design-patterns.md` ✅, README ✅; sunum provası kaldı |
 
 Sequence diagram adayı: **Personelin izin talebini onaylaması**
@@ -275,6 +283,7 @@ Sequence diagram adayı: **Personelin izin talebini onaylaması**
 | Testleri çalıştır | `mvn test` |
 | Temiz derleme | `mvn clean compile` |
 | IDE'den çalıştırma | `tr.edu.klu.yurt.Launcher` sınıfını Run et (`App` değil) |
+| UML PDF'lerini yeniden üret | `python tools/uml-pdf/build_pdf_html.py . <çıktı_klasörü> "<tarih>"`, sonra her HTML için `msedge --headless=new --no-pdf-header-footer --virtual-time-budget=40000 --print-to-pdf=docs/uml/<ad>.pdf <html>` (class-diagram, uml-diyagramlari). Class diyagramı değişince PDF'ler de aynı commit'te güncellenir |
 | Geliştirme DB'sini sıfırla | `~/.yurt-yonetim/yurt.db` dosyasını sil, uygulamayı yeniden aç |
 
 ### Demo hesaplar (`DemoDataSeeder`, yalnızca `users` tablosu boşken eklenir)

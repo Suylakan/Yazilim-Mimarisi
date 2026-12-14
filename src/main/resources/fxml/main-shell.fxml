@@ -11,18 +11,45 @@
 <BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="tr.edu.klu.yurt.ui.shell.MainShellController"
             styleClass="shell">
-    <top>
-        <HBox styleClass="top-bar" alignment="CENTER_LEFT" spacing="12">
-            <Label text="Yurt Yönetim Sistemi" styleClass="app-title"/>
-            <Region HBox.hgrow="ALWAYS"/>
-            <Label fx:id="userLabel" styleClass="user-label"/>
-            <Button text="Çıkış Yap" onAction="#onLogout" styleClass="secondary-button"/>
-        </HBox>
-    </top>
     <left>
-        <VBox fx:id="menuBox" styleClass="sidebar" spacing="4"/>
+        <VBox styleClass="sidebar">
+            <HBox styleClass="brand" alignment="CENTER_LEFT">
+                <StackPane styleClass="brand-logo">
+                    <Region styleClass="icon,brand-icon,icon-building"/>
+                </StackPane>
+                <VBox>
+                    <Label text="Yurt Yönetim" styleClass="brand-title"/>
+                    <Label text="Kırklareli Üniversitesi" styleClass="brand-subtitle"/>
+                </VBox>
+            </HBox>
+            <Label text="MENÜ" styleClass="nav-section-label"/>
+            <VBox fx:id="menuBox" styleClass="nav-list"/>
+            <Region VBox.vgrow="ALWAYS"/>
+            <Label text="PRJ-2 · Yazılım Mimarisi ve Tasarımı" styleClass="sidebar-footer" wrapText="true"/>
+        </VBox>
     </left>
     <center>
-        <StackPane fx:id="contentArea" styleClass="content-area" alignment="TOP_LEFT"/>
+        <BorderPane styleClass="main-column">
+            <top>
+                <HBox styleClass="top-bar" alignment="CENTER_LEFT" spacing="12">
+                    <VBox>
+                        <Label fx:id="greetingLabel" styleClass="top-bar-title"/>
+                        <Label fx:id="dateLabel" styleClass="top-bar-subtitle"/>
+                    </VBox>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <HBox styleClass="user-chip" alignment="CENTER_LEFT" spacing="10">
+                        <Label fx:id="avatarLabel" styleClass="avatar"/>
+                        <VBox>
+                            <Label fx:id="userLabel" styleClass="user-name"/>
+                            <Label fx:id="roleLabel" styleClass="user-role"/>
+                        </VBox>
+                    </HBox>
+                    <Button fx:id="logoutButton" text="Çıkış Yap" onAction="#onLogout" styleClass="logout-button"/>
+                </HBox>
+            </top>
+            <center>
+                <StackPane fx:id="contentArea" styleClass="content-area" alignment="TOP_LEFT"/>
+            </center>
+        </BorderPane>
     </center>
 </BorderPane>

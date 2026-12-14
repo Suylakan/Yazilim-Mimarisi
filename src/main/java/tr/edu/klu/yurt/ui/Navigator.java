@@ -15,7 +15,6 @@ public final class Navigator {
 
     public static final String APP_TITLE = "Yurt Yönetim Sistemi";
 
-    private static final String STYLESHEET = "/css/app.css";
     private static final String LOGIN_VIEW = "/fxml/login.fxml";
     private static final String MAIN_SHELL_VIEW = "/fxml/main-shell.fxml";
 
@@ -33,13 +32,15 @@ public final class Navigator {
     public static void showLogin() {
         stage.setMinWidth(0);
         stage.setMinHeight(0);
-        show(load(LOGIN_VIEW), 480, 520);
+        show(load(LOGIN_VIEW), 980, 620);
+        stage.setMinWidth(760);
+        stage.setMinHeight(560);
     }
 
     public static void showMainShell() {
-        show(load(MAIN_SHELL_VIEW), 1100, 700);
-        stage.setMinWidth(900);
-        stage.setMinHeight(560);
+        show(load(MAIN_SHELL_VIEW), 1240, 780);
+        stage.setMinWidth(1000);
+        stage.setMinHeight(620);
     }
 
     /** FXML dosyasını yükler; dosya bulunamaz veya hatalıysa {@link UncheckedIOException} fırlatır. */
@@ -56,7 +57,7 @@ public final class Navigator {
             throw new IllegalStateException("Navigator.init(...) çağrılmadan ekran gösterilemez.");
         }
         Scene scene = new Scene(root, width, height);
-        scene.getStylesheets().add(resource(STYLESHEET).toExternalForm());
+        Theme.apply(scene);
         stage.setScene(scene);
         stage.sizeToScene();
         stage.centerOnScreen();

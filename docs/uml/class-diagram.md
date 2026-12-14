@@ -64,6 +64,7 @@ classDiagram
     AbstractDao <|-- StudentDao
     AbstractDao <|-- PlacementDao
     AbstractDao <|-- LeaveRequestDao
+    AbstractDao <|-- StudentPortalDao
 
     class LeaveRequestState {
         <<abstract>>
@@ -97,7 +98,7 @@ classDiagram
 | Abstract sınıf | Ortak özellik / davranış | Somut alt sınıflar |
 |---|---|---|
 | `model.User` | Kimlik, kullanıcı adı, e-posta, ad-soyad, telefon; `getFullName()`, `getDisplayName()`; her alt sınıf rolünü `getRole()` ile bildirir | `Student`, `Staff` |
-| `dao.AbstractDao<T>` | JDBC iskeleti (bağlantı → hazırla → bağla → çalıştır → eşle → kapat → hata sar) `final` metotlarda sabittir — **Template Method** | `UserDao`, `BuildingDao`, `RoomDao`, `StudentDao`, `PlacementDao`, `LeaveRequestDao` |
+| `dao.AbstractDao<T>` | JDBC iskeleti (bağlantı → hazırla → bağla → çalıştır → eşle → kapat → hata sar) `final` metotlarda sabittir — **Template Method** | `UserDao`, `BuildingDao`, `RoomDao`, `StudentDao`, `PlacementDao`, `LeaveRequestDao`, `StudentPortalDao` |
 | `model.state.LeaveRequestState` | İzin talebinin durumuna göre değişen davranış; varsayılan olarak her işlem reddedilir — **State** | `PendingState`, `ApprovedState`, `RejectedState`, `CancelledState` |
 | `exception.AppException` | Kullanıcıya gösterilebilir Türkçe mesaj taşıyan hataların ortak atası | `ValidationException`, `AuthenticationException`, `AccessDeniedException`, `DataAccessException` |
 
@@ -250,6 +251,7 @@ classDiagram
     AbstractDao <|-- StudentDao
     AbstractDao <|-- PlacementDao
     AbstractDao <|-- LeaveRequestDao
+    AbstractDao <|-- StudentPortalDao
 ```
 
 ---
@@ -336,7 +338,7 @@ classDiagram
 `LeaveRequestService` her yazma işleminden sonra (transaction commit edildikten sonra) olayı
 `LeaveRequestEventPublisher`'a yayınlar; servis gözlemcileri tanımaz. Gözlemciler:
 
-- **`LeaveCountBadge`**: Menüdeki "İzin Talepleri" (personel) ve "İzin Taleplerim" (öğrenci) düğmelerinde bekleyen talep sayısını gösterir. Oturum boyunca yaşar; ana ekran açılınca `activate()`, çıkışta `dispose()` ile abone olur ve ayrılır.
+- **`LeaveCountBadge`**: Menüdeki "İzin Talepleri" (personel) ve "İzin Taleplerim" (öğrenci) düğmelerinde bekleyen talep sayısını gösterir. Oturum boyunca yaşar; ana ekran açılınca `activate()`, çıkışta `dispose()` ile abone olur ve ayrılır. Ana ekran her menü geçişinde ayrıca `refresh()` çağırır.
 - **İzin ekranları**: Ekran sahneye eklenince abone olur, sahneden ayrılınca ayrılır.
 
 ```mermaid
@@ -368,11 +370,13 @@ classDiagram
         <<interface>>
         +textProperty()* ReadOnlyStringProperty
         +activate()* void
+        +refresh()* void
         +dispose()* void
     }
     class LeaveCountBadge {
         -LongSupplier counter
         +activate() void
+        +refresh() void
         +dispose() void
         +onLeaveRequestEvent(LeaveRequestEvent event) void
     }
@@ -384,7 +388,7 @@ classDiagram
     LeaveRequestObserver <|.. MyLeaveRequestsView
     LeaveRequestObserver <|.. OnLeaveStudentsView
     MenuBadge <|.. LeaveCountBadge
-    MainShellController --> "0..*" MenuBadge : activate() / dispose()
+    MainShellController --> "0..*" MenuBadge : activate() / refresh() / dispose()
 ```
 
 ---
@@ -459,6 +463,8 @@ classDiagram
         +String title
         +Supplier viewSupplier
         +MenuBadge badge
+        +String icon
+        +withIcon(String icon) NavigationItem
     }
     class RoleViewFactories {
         -Map FACTORIES$
@@ -467,6 +473,7 @@ classDiagram
     class MainShellController {
         -List~MenuBadge~ activeBadges
         -initialize() void
+        -open(NavigationItem item, Button source) void
         +releaseResources() void
     }
     RoleViewFactory <|.. StudentViewFactory
@@ -495,7 +502,7 @@ classDiagram
 | Singleton | `DatabaseManager`, `SessionManager` | 2 |
 | Factory | `UserFactory` (+ `UserData`), istemci `UserDao` | 2 |
 | Abstract Factory | `RoleViewFactory`, `StudentViewFactory`, `StaffViewFactory`, `HomePage`, `RoleMenu`, somut ürünler, `RoleViewFactories`, istemci `MainShellController` | 7 |
-| Template Method | `AbstractDao<T>` ve 6 alt sınıfı | 3 |
+| Template Method | `AbstractDao<T>` ve 7 alt sınıfı | 3 |
 | Strategy | `SearchStrategy<T>`, `StudentSearchStrategy`, `RoomSearchStrategy` ve 6 somut strateji | 6 |
 | State | `LeaveRequest`, `LeaveRequestState` ve 4 somut durum, `LeaveStatus` | 4 |
 | Observer | `LeaveRequestEventPublisher`, `LeaveRequestObserver`, `LeaveRequestEvent`, `LeaveCountBadge`, izin ekranları | 5 |

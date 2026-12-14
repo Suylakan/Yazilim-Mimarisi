@@ -167,6 +167,9 @@ Bir izin talebi oluşturulduğunda, onaylandığında, reddedildiğinde veya ö�
   - `ui/student/MyLeaveRequestsView`: Yalnızca oturumdaki öğrencinin kendi talebine ait olaylarda tabloyu ve sayaçları yeniler.
   - `ui/staff/LeaveRequestsView`: Tüm olaylarda bekleyen talep sayacını, sekme başlığını ve tabloları yeniler.
   - `ui/staff/OnLeaveStudentsView`: `APPROVED` olayında seçili tarih aralığındaki izinli öğrenci listesini yeniler.
+  - `ui/common/LeaveCountBadge` (Aşama 7): Menüdeki "İzin Talepleri" (personel) ve "İzin Taleplerim" (öğrenci) düğmelerinde bekleyen talep sayısını gösteren rozet. Ekranlardan bağımsızdır ve oturum boyunca yaşar: hangi ekranda karar verilirse verilsin, olayı yayıncıdan alır ve sayısını yeniden okur. `MenuBadge` arayüzüyle `NavigationItem`'a takılır; `MainShellController` ana ekran açılınca `activate()`, menü geçişlerinde `refresh()`, çıkışta `dispose()` çağırır.
+
+İzin ekranları kendi işlemlerinden (talep oluşturma/iptal, onay/red) sonra tabloyu doğrudan yenilemez; servisin yayınladığı olayla yenilenir. Böylece işlemi yapan ekran, menü sayacı ve diğer gözlemciler aynı yoldan, birbirini tanımadan güncellenir.
 
 #### Sınıflar Arası İlişkiler
 
@@ -195,10 +198,13 @@ classDiagram
     LeaveRequestObserver <|.. MyLeaveRequestsView
     LeaveRequestObserver <|.. LeaveRequestsView
     LeaveRequestObserver <|.. OnLeaveStudentsView
+    LeaveRequestObserver <|.. LeaveCountBadge
+    MenuBadge <|.. LeaveCountBadge
+    MainShellController --> MenuBadge : activate / refresh / dispose
 ```
 
 #### Doğru Uygulama Doğrulaması (5.5)
-JavaFX'in hazır property dinleyicileri yerine kendi açık `LeaveRequestObserver` / `LeaveRequestEventPublisher` bileşenlerimiz tanımlanmıştır. Olaylar **yalnızca SQLite transaction'ı commit edildikten sonra** yayınlanır (geri alınan işlemlerde sahte bildirim gitmez). Her ekran `sceneProperty` dinleyicisiyle sahneye eklendiğinde `subscribe`, ekrandan ayrıldığında `unsubscribe` olarak bellek sızıntısını önler (`LeaveRequestEventPublisherTest` ve `LeaveRequestServiceTest` ile doğrulanmıştır).
+JavaFX'in hazır property dinleyicileri yerine kendi açık `LeaveRequestObserver` / `LeaveRequestEventPublisher` bileşenlerimiz tanımlanmıştır. Olaylar **yalnızca SQLite transaction'ı commit edildikten sonra** yayınlanır (geri alınan işlemlerde sahte bildirim gitmez). Her ekran `sceneProperty` dinleyicisiyle sahneye eklendiğinde `subscribe`, ekrandan ayrıldığında `unsubscribe` olarak bellek sızıntısını önler. Çıkışta `MainShellController.releaseResources()` açık sayfayı içerik alanından ayırır ve rozetleri `dispose()` eder; böylece oturum kapandıktan sonra paylaşılan yayıncıda gözlemci kalmaz (`LeaveRequestEventPublisherTest`, `LeaveRequestServiceTest`, `LeaveCountBadgeTest` ve `UiSmokeTest` ile doğrulanmıştır).
 
 ---
 
@@ -375,6 +381,6 @@ Projede tasarım desenleri birbirinden kopuk örnekler değil, aynı iş akış�
 1. **Singleton (`SessionManager`):** `LeaveRequestService.approveRequest`, işlemi yalnızca `Role.STAFF` rolündeki oturum sahibine açar.
 2. **Template Method (`AbstractDao` → `LeaveRequestDao`):** `connections.inTransaction(...)` içinde talep `findById` şablon metoduyla okunur ve `LeaveStatus.fromCode(...).toState()` ile `PendingState` durumunda nesneleştirilir.
 3. **State (`LeaveRequest` → `PendingState` → `ApprovedState`):** Durum geçişi polimorfik olarak yürütülür; talep daha önce sonuçlanmışsa nihai durum `ValidationException` fırlatır, transaction geri alınır (`ROLLBACK`) ve olay yayınlanmaz. Geçiş başarılıysa `updateDecision` (`WHERE status = 'PENDING'`) ile veritabanı güncellenip `COMMIT` edilir.
-4. **Observer (`LeaveRequestEventPublisher` → 3 ekran):** Yalnızca commit başarılı olduktan sonra `LeaveRequestEvent(APPROVED, updated)` yayınlanır; kayıtlı gözlemci ekranlar (`LeaveRequestsView`, `OnLeaveStudentsView`, `MyLeaveRequestsView`) `Platform.runLater(...)` ile otomatik yenilenir.
+4. **Observer (`LeaveRequestEventPublisher` → menü sayacı + 3 ekran):** Yalnızca commit başarılı olduktan sonra `LeaveRequestEvent(APPROVED, updated)` yayınlanır; kayıtlı gözlemciler — menüdeki bekleyen talep sayacı (`LeaveCountBadge`) ve ekranlar (`LeaveRequestsView`, `OnLeaveStudentsView`, `MyLeaveRequestsView`, `Platform.runLater(...)` ile) — otomatik güncellenir.
 
 Bu akışın ayrıntılı nesne etkileşimleri [Sequence Diyagramı](uml/sequence-diagram.png) üzerinde gösterilmiştir.

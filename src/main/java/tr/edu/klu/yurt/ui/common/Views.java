@@ -1,5 +1,6 @@
 package tr.edu.klu.yurt.ui.common;
 
+import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonBar;
@@ -7,7 +8,9 @@ import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
 import java.util.Map;
@@ -83,6 +86,79 @@ public final class Views {
         label.getStyleClass().add("note");
         label.setWrapText(true);
         return label;
+    }
+
+    /** Ana sayfa düzeni: üstte karşılama bandı, altında içerik kartları. */
+    public static VBox homePage(String title, String subtitle, String icon, Node... content) {
+        VBox page = new VBox(18, welcomeBanner(title, subtitle, icon));
+        page.getChildren().addAll(content);
+        page.getStyleClass().add("page");
+        return page;
+    }
+
+    /** Kart veya bölüm başlığı. */
+    public static Label sectionTitle(String text) {
+        Label label = new Label(text);
+        label.getStyleClass().add("section-title");
+        return label;
+    }
+
+    /**
+     * Sayfanın üstünde gösterilen degrade karşılama bandı (ana sayfalar için).
+     *
+     * @param icon bandın solundaki simgenin stil sınıfı (ör. {@link Icons#HOME}); {@code null} ise simgesiz
+     */
+    public static HBox welcomeBanner(String title, String subtitle, String icon) {
+        Label titleLabel = new Label(title);
+        titleLabel.getStyleClass().add("banner-title");
+        titleLabel.setWrapText(true);
+        Label subtitleLabel = new Label(subtitle);
+        subtitleLabel.getStyleClass().add("banner-subtitle");
+        subtitleLabel.setWrapText(true);
+        VBox texts = new VBox(4, titleLabel, subtitleLabel);
+        HBox.setHgrow(texts, Priority.ALWAYS);
+
+        HBox banner = new HBox(16);
+        banner.getStyleClass().add("welcome-banner");
+        banner.setAlignment(Pos.CENTER_LEFT);
+        if (icon != null) {
+            StackPane badge = new StackPane(Icons.create(icon, "banner-icon"));
+            badge.getStyleClass().add("banner-icon-box");
+            banner.getChildren().add(badge);
+        }
+        banner.getChildren().add(texts);
+        return banner;
+    }
+
+    // ------------------------------------------------------------------
+    // Mesaj ve metin tonları (satır içi stil yerine tema sınıfları)
+    // ------------------------------------------------------------------
+
+    private static final String[] MESSAGE_TONES = {"alert-error", "alert-success"};
+    private static final String[] TEXT_TONES = {"text-muted", "text-danger", "text-strong", "text-success"};
+
+    /** Etiketi kırmızı hata kutusu olarak biçimlendirir. */
+    public static void styleAsError(Label label) {
+        applyTone(label, "alert", MESSAGE_TONES, "alert-error");
+    }
+
+    /** Etiketi yeşil başarı/bilgi kutusu olarak biçimlendirir. */
+    public static void styleAsSuccess(Label label) {
+        applyTone(label, "alert", MESSAGE_TONES, "alert-success");
+    }
+
+    /** Etiketin metin tonunu değiştirir: {@code text-muted}, {@code text-danger}, {@code text-strong} veya {@code text-success}. */
+    public static void setTone(Label label, String tone) {
+        applyTone(label, null, TEXT_TONES, tone);
+    }
+
+    private static void applyTone(Label label, String baseClass, String[] tones, String tone) {
+        label.setStyle(null);
+        label.getStyleClass().removeAll(tones);
+        if (baseClass != null && !label.getStyleClass().contains(baseClass)) {
+            label.getStyleClass().add(baseClass);
+        }
+        label.getStyleClass().add(tone);
     }
 
     /** Henüz geliştirilmemiş ekranlar için yer tutucu. */

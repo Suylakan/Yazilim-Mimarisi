@@ -97,32 +97,31 @@ public class MyRoomView {
 
     private void configureEmptyCard() {
         Label title = new Label("Henüz bir odaya yerleştirilmediniz");
-        title.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #1f3a5f;");
+        title.getStyleClass().add("section-title");
         Label detail = new Label(
                 "Aktif bir oda yerleşiminiz bulunmuyor. Oda yerleştirme işlemleri için yurt personeliyle iletişime geçebilirsiniz.");
         detail.setWrapText(true);
-        detail.setStyle("-fx-text-fill: #5b6b7f;");
+        detail.getStyleClass().add("text-muted");
 
         emptyRoomCard.getChildren().setAll(title, detail);
         emptyRoomCard.setPadding(new Insets(20));
         emptyRoomCard.setMaxWidth(640);
-        emptyRoomCard.setStyle("-fx-background-color: white; -fx-border-color: #dde3ea; "
-                + "-fx-border-radius: 8; -fx-background-radius: 8;");
+        emptyRoomCard.getStyleClass().add("card");
         setSectionVisible(emptyRoomCard, false);
     }
 
     private void configureRoomContent() {
         HBox summaryCards = new HBox(12,
-                createStatCard("Yurt / Blok", buildingValue, "#1f3a5f"),
-                createStatCard("Oda Numarası", roomNoValue, "#1f5fa8"),
-                createStatCard("Oda Doluluğu", occupancyValue, "#1b5e20"),
-                createStatCard("Oda Arkadaşı", roommateCountValue, "#5b6b7f"));
+                createStatCard("Yurt / Blok", buildingValue, "#4f46e5"),
+                createStatCard("Oda Numarası", roomNoValue, "#0284c7"),
+                createStatCard("Oda Doluluğu", occupancyValue, "#059669"),
+                createStatCard("Oda Arkadaşı", roommateCountValue, "#64748b"));
         for (Node card : summaryCards.getChildren()) {
             HBox.setHgrow(card, Priority.ALWAYS);
         }
 
         Label roommatesTitle = new Label("Oda Arkadaşlarım");
-        roommatesTitle.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #1f3a5f;");
+        roommatesTitle.getStyleClass().add("section-title");
 
         configureRoommateTable();
         VBox.setVgrow(roommateTable, Priority.ALWAYS);
@@ -156,13 +155,13 @@ public class MyRoomView {
 
     private static VBox createStatCard(String title, Label valueLabel, String accentColor) {
         Label titleLabel = new Label(title);
-        titleLabel.setStyle("-fx-text-fill: #5b6b7f; -fx-font-size: 12px; -fx-font-weight: bold;");
-        valueLabel.setStyle("-fx-text-fill: " + accentColor + "; -fx-font-size: 20px; -fx-font-weight: bold;");
+        titleLabel.getStyleClass().add("stat-title");
+        valueLabel.getStyleClass().add("stat-value");
+        valueLabel.setStyle("-fx-text-fill: " + accentColor + ";");
 
         VBox card = new VBox(4, titleLabel, valueLabel);
         card.setPadding(new Insets(10, 14, 10, 14));
-        card.setStyle("-fx-background-color: white; -fx-border-color: #dde3ea; "
-                + "-fx-border-radius: 8; -fx-background-radius: 8;");
+        card.getStyleClass().add("card");
         return card;
     }
 
@@ -218,7 +217,7 @@ public class MyRoomView {
 
     private void showError(String message) {
         statusLabel.setText(message);
-        statusLabel.setStyle("-fx-text-fill: #b3261e; -fx-background-color: #fdecea; -fx-background-radius: 6; -fx-padding: 8 10;");
+        Views.styleAsError(statusLabel);
         statusLabel.setVisible(true);
         statusLabel.setManaged(true);
     }
