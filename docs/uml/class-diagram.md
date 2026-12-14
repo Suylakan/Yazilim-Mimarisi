@@ -193,6 +193,7 @@ ve isterse varsayılanı olan kancaları (`idColumn`, `selectIdColumn`, `orderBy
 
 ```mermaid
 classDiagram
+    direction LR
     class AbstractDao~T~ {
         <<abstract>>
         #ConnectionProvider connections
@@ -507,5 +508,5 @@ classDiagram
 | State | `LeaveRequest`, `LeaveRequestState` ve 4 somut durum, `LeaveStatus` | 4 |
 | Observer | `LeaveRequestEventPublisher`, `LeaveRequestObserver`, `LeaveRequestEvent`, `LeaveCountBadge`, izin ekranları | 5 |
 
-> Diyagramlar kodla tutarlı tutulmalıdır (CLAUDE.md §1). Bir sınıfın adı, alanı veya ilişkisi
+> Diyagramlar kodla tutarlı tutulmalıdır. Bir sınıfın adı, alanı veya ilişkisi
 > değişirse bu dosya aynı commit'te güncellenir.

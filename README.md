@@ -12,7 +12,7 @@ Kırklareli Üniversitesi Mühendislik Fakültesi, Yazılım Mühendisliği Böl
 Yurt öğrencilerinin profil, oda ve izin işlemlerini; yurt personelinin ise öğrenci, oda,
 yerleştirme ve izin taleplerini yönetebildiği bir Java masaüstü uygulamasıdır.
 
-> **Proje Durumu:** Aşama 1–7 tamamlandı: altyapı, veritabanı, giriş, rol bazlı ana ekranlar, bina/oda ve öğrenci CRUD, Strategy araması, yerleştirme, oda değişikliği, doluluk takibi, izin talepleri (State/Observer), öğrenci profil/şifre ve oda/oda arkadaşı ekranları, test tamamlama ve son entegrasyon (193 otomatik test, şema yükseltme, modern arayüz teması). Class, ER, veritabanı şeması, Use-Case ve Sequence diyagramları ile tasarım deseni dokümanı hazır; sunum provası kaldı.
+> **Proje Durumu:** Tüm aşamalar (Aşama 1–8) tamamlandı — veritabanı ve otomatik şema yükseltme, rol bazlı arayüz ve modern tema, bina/oda/öğrenci CRUD ve Strategy araması, atomik yerleştirme/oda değişikliği, izin talepleri (State/Observer), öğrenci profil/oda arkadaşı ekranları, 193 otomatik JUnit 5 testi, tüm UML diyagramları ve tasarım deseni dokümanı hazır.
 
 ## Ekip Üyeleri (Ekip 15)
 
@@ -59,7 +59,7 @@ Arayüz geliştirme, UML diyagramları ve README güncellemeleri ekipçe ortak y
 | 5 | İzin talepleri (State, Observer), iptal/onay/red ve izinli öğrenci listesi | Muhammed İsmail Darı | ✅ Tamamlandı |
 | 6 | Öğrenci profil/şifre ve oda arkadaşı ekranları, yetki sınırları | Muhammed İsmail Darı | ✅ Tamamlandı |
 | 7 | Eksik testlerin tamamlanması ve son entegrasyon | Harun Berke Öztürk | ✅ Tamamlandı |
-| 8 | UML diyagramları, tasarım deseni dokümanı, README, sunum hazırlığı | Tüm ekip | 🔄 Diyagramlar, PDF ve dokümanlar hazır; sunum provası kaldı |
+| 8 | UML diyagramları, tasarım deseni dokümanı, README, sunum hazırlığı | Tüm ekip | ✅ Tamamlandı |
 
 ## Kullanılan teknolojiler
 
@@ -71,7 +71,7 @@ Arayüz geliştirme, UML diyagramları ve README güncellemeleri ekipçe ortak y
 | Veritabanı | SQLite (ilişkisel, `sqlite-jdbc` ile saf JDBC) |
 | Test | JUnit 5 |
 
-Uygulama katmanlı mimariyle geliştirilmektedir:
+Uygulama katmanlı mimariyle geliştirilmiştir:
 `Arayüz (JavaFX Controller) -> Servis (İş Kuralları) -> DAO (JDBC) -> SQLite`
 
 **Arayüz:** Koyu kenar çubuğu ve simgeli menü, kullanıcı kartlı üst çubuk, karşılama bandı, kart ve tablo bileşenleri; iki bölmeli giriş ekranı. Bekleyen izin talepleri menüde sayaçla gösterilir (Observer). Renkler ve bileşen stilleri tek bir tema dosyasındadır; diyaloglar dahil tüm pencerelere `ui/Theme` uygular, tarihler Türkçe biçimde (gg.aa.yyyy) gösterilir.
@@ -93,13 +93,11 @@ Her desenin amacı, çözdüğü problem, projedeki sınıfları, sınıf ilişk
 
 | Diyagram | Durum | Sorumlu | Dosya |
 |---|---|---|---|
-| Class Diyagramı | ✅ Hazır | Harun Berke Öztürk | [class-diagram.md](docs/uml/class-diagram.md) (GitHub'da çizilir) · [PDF](docs/uml/class-diagram.pdf) |
+| Class Diyagramı | ✅ Hazır | Harun Berke Öztürk | [class-diagram.md](docs/uml/class-diagram.md) · [PDF](docs/uml/class-diagram.pdf) |
 | ER Diyagramı (Kavramsal) | ✅ Hazır | Enes Karaküp | [er-diagram.png](docs/uml/er-diagram.png) |
 | Veritabanı Şeması (İlişkisel) | ✅ Hazır | Enes Karaküp | [database-schema.png](docs/uml/database-schema.png) |
 | Use-Case Diyagramı | ✅ Hazır | Enes Karaküp | [use-case.png](docs/uml/use-case.png) |
 | Sequence Diyagramı | ✅ Hazır | Muhammed İsmail Darı | [sequence-diagram.png](docs/uml/sequence-diagram.png) |
-
-**PDF:** Tüm UML diyagramları (Class, Use-Case, Sequence, ER, veritabanı şeması) tek dosyada: [docs/uml/uml-diyagramlari.pdf](docs/uml/uml-diyagramlari.pdf)
 
 <details>
 <summary>ER Diyagramı önizlemesi</summary>
@@ -128,6 +126,8 @@ Her desenin amacı, çözdüğü problem, projedeki sınıfları, sınıf ilişk
 ![Sequence Diyagramı](docs/uml/sequence-diagram.png)
 
 </details>
+
+> **Toplu PDF:** Tüm UML diyagramları ve veritabanı şeması tek kitapçıkta → [uml-diyagramlari.pdf](docs/uml/uml-diyagramlari.pdf)
 
 ## Kurulum ve çalıştırma
 
@@ -175,5 +175,3 @@ Giriş; kullanıcı adı, e-posta veya öğrenci numarasıyla yapılabilir.
 
 - Her ekip üyesi **kendi GitHub hesabından** commit atar.
 - Her aşama ayrı bir branch üzerinde geliştirilir (ör. `asama-3-oda-ogrenci`) ve Pull Request ile `main` dalına alınır; PR başka bir ekip üyesi tarafından incelenir.
-- Yeni ekranlar ilgili rol menüsündeki yer tutucular değiştirilerek eklenir (`ui/staff/StaffMenu`, `ui/student/StudentMenu`).
-- Ayrıntılı kurallar, gereksinim listesi ve desen planı: [CLAUDE.md](CLAUDE.md).
