@@ -44,17 +44,17 @@ Durum işaretleri: `[ ]` yapılmadı, `[~]` kısmen, `[x]` tamam.
 
 ### Ortak (tüm projeler — yönerge 5.1)
 - [x] ORT-1 CRUD işlemleri
-- [x] ORT-2 Grafik kullanıcı arayüzü (konsol yok) — giriş, rol bazlı ana ekran, personel yönetim ekranları ve izin ekranları
-- [~] ORT-3 Kullanıcı rolleri + rol bazlı yetkilendirme; ekranlar/işlemler role göre sınırlı — menüler Abstract Factory ile role özel; her servis metodunda `SessionManager.requireRole` aktif ve `ServiceAuthorizationTest` ile tek tek test ediliyor; öğrenci profil/oda sınırları Faz 6'da tamamlanacak
+- [x] ORT-2 Grafik kullanıcı arayüzü (konsol yok) — giriş, rol bazlı ana ekran, personel yönetim, izin ve öğrenci portal ekranları (yer tutucu kalmadı); modern tema (`css/app.css`)
+- [x] ORT-3 Kullanıcı rolleri + rol bazlı yetkilendirme; ekranlar/işlemler role göre sınırlı — menüler Abstract Factory ile role özel; tüm servislerde `SessionManager.requireRole` aktif ve `ServiceAuthorizationTest` ile metot metot test ediliyor; öğrenci öz-servis yalnızca oturumdaki kullanıcı üzerinde çalışır
 - [x] ORT-4 İlişkisel veritabanında kalıcı veri (uygulama kapanıp açılınca veri korunur)
 - [x] ORT-5 İş kuralları: geçersiz/çelişkili kayıt engellenir (kapasite, tek aktif yerleşim, tarih aralığı, çakışan izin, nihai durum koruması)
 - [x] ORT-6 Uygun hata, doğrulama ve bilgilendirme mesajları — tüm ekran ve servis hataları anlaşılır Türkçe
 
 ### A. Öğrenci işlemleri
 - [x] OGR-1 Kullanıcı adı **veya** e-posta **veya** öğrenci no + şifre ile giriş (belirsiz eşleşmede giriş reddedilir)
-- [ ] OGR-2 Kendi profilini görüntüleme; yetkili alanları (telefon, e-posta, adres vb.) güncelleme
-- [ ] OGR-3 Yurt/bina, oda no, oda kapasitesi ve oda arkadaşlarının temel bilgilerini görme
-- [ ] OGR-4 **Yalnızca kendi odasındaki** öğrencilerin izin verilen temel bilgilerini görme
+- [x] OGR-2 Kendi profilini görüntüleme; yetkili alanları (e-posta, telefon, adres) ve şifresini güncelleme
+- [x] OGR-3 Yurt/bina, oda no, oda kapasitesi/doluluk/özellikler ve oda arkadaşlarının temel bilgilerini görme
+- [x] OGR-4 **Yalnızca kendi odasındaki** öğrencilerin izin verilen temel bilgilerini görme (yalnızca ad-soyad ve yerleşim tarihi; giriş kimlikleri ve iletişim bilgileri gizli)
 - [x] OGR-5 İzin talebi oluşturma (başlangıç, bitiş tarihi, neden; geçmiş tarih ve çakışma engellenir)
 - [x] OGR-6 Kendi taleplerini ve durumlarını görme (Beklemede / Onaylandı / Reddedildi / İptal Edildi) ve bekleyen talebini iptal etme
 - [x] OGR-7 Onaylanan/reddedilen taleplerde personel açıklamasını görme
@@ -77,7 +77,7 @@ Durum işaretleri: `[ ]` yapılmadı, `[~]` kısmen, `[x]` tamam.
 
 ### C. Sistem ve güvenlik
 - [x] SYS-1 Öğrenci ve Personel rolleri
-- [~] SYS-2 Öğrenci yalnızca kendi kaydına + oda arkadaşlarının izinli temel bilgilerine erişir (izin talepleri yalnızca kendi kayıtlarıyla sınırlı; profil/oda ekranları Faz 6'da)
+- [x] SYS-2 Öğrenci yalnızca kendi kaydına + oda arkadaşlarının izinli temel bilgilerine erişir (`StudentPortalService` / `LeaveRequestService` dışarıdan kimlik/oda parametresi almaz; yalnızca oturumdaki kullanıcıyla sınırlı)
 - [x] SYS-3 Personel öğrenci, oda, yerleştirme ve izin işlemlerini yönetir
 - [x] SYS-4 Oda kapasitesi ve aktif yerleşim kuralları kontrol edilir
 - [x] SYS-5 İzinde başlangıç tarihi bitiş tarihinden sonra olamaz
@@ -112,7 +112,7 @@ Durum işaretleri: `[ ]` yapılmadı, `[~]` kısmen, `[x]` tamam.
 | Observer | Evet | ✅ `event/LeaveRequestObserver`, `LeaveRequestEvent`, `LeaveRequestEventPublisher` (Subject). Somut gözlemciler: **`ui/common/LeaveCountBadge`** (menüdeki "İzin Talepleri" / "İzin Taleplerim" bekleyen talep sayacı; oturum boyunca yaşar, ekranlardan bağımsızdır — `MenuBadge` arayüzüyle `NavigationItem`'a takılır, `MainShellController` `activate()`/`dispose()` eder), `ui/student/MyLeaveRequestsView`, `ui/staff/LeaveRequestsView`, `ui/staff/OnLeaveStudentsView`. Olaylar yalnızca transaction commit sonrası yayınlanır; ekranlar kendi işlemlerinden sonra tabloyu doğrudan değil olayla yeniler. Çıkışta `MainShellController.releaseResources()` tüm abonelikleri bırakır | Ekranların/sayaçların birbirini doğrudan çağırması (sıkı bağlılık) ve `service → ui` ters bağımlılığı |
 | State | Evet | ✅ `model/LeaveRequest` (context) içinde `model/state/LeaveRequestState` (abstract) → `PendingState`, `ApprovedState`, `RejectedState`, `CancelledState`. `approve()/reject()/cancel()` geçişleri state nesnelerinde; `LeaveStatus` enum'u `if/switch` olmadan state üretir; nihai talebe tekrar işlem yapılamaz | Durum kontrolünün `switch` ile her metoda dağılması |
 | **Ek 1** Strategy | Ekip seçimi | ✅ `service/search/SearchStrategy`, `StudentSearchStrategy` (ad, soyad, öğrenci no, oda no) ve `RoomSearchStrategy` (oda no, bina) | Arama kriterlerinin tek metotta `if-else` yığını olması |
-| **Ek 2** Template Method | Ekip seçimi | ✅ `dao/AbstractDao<T>`: `final` şablon metotlar (`findById`, `findAll`, `deleteById`, `count`, `query`) iskeleti sabitler; alt sınıf `tableName`, `selectSql`, `mapRow` adımlarını + `idColumn`/`selectIdColumn`/`orderByClause` kancalarını doldurur. Somut: `UserDao`, `BuildingDao`, `RoomDao`, `StudentDao`, `PlacementDao`, `LeaveRequestDao` | Her DAO'da tekrar eden JDBC kodu; kaynak kapatma / hata sarmanın unutulması |
+| **Ek 2** Template Method | Ekip seçimi | ✅ `dao/AbstractDao<T>`: `final` şablon metotlar (`findById`, `findAll`, `deleteById`, `count`, `query`) iskeleti sabitler; alt sınıf `tableName`, `selectSql`, `mapRow` adımlarını + `idColumn`/`selectIdColumn`/`orderByClause` kancalarını doldurur. Somut: `UserDao`, `BuildingDao`, `RoomDao`, `StudentDao`, `PlacementDao`, `LeaveRequestDao`, `StudentPortalDao` | Her DAO'da tekrar eden JDBC kodu; kaynak kapatma / hata sarmanın unutulması |
 
 > Ek desenler (Strategy + Template Method) onaylandı. Factory ve Abstract Factory birlikte
 > kullanılsa da tek gereksinim sayılır — ek desen yerine geçmez. Desen açıklamaları (problem /
@@ -123,7 +123,7 @@ Durum işaretleri: `[ ]` yapılmadı, `[~]` kısmen, `[x]` tamam.
 | Abstract class | Somut alt sınıflar | Ortak davranış/özellik |
 |---|---|---|
 | ✅ `model/User` | `Student`, `Staff` | id, kullanıcı adı, e-posta, ad-soyad, telefon; `getFullName()`, `getDisplayName()`, abstract `getRole()`. Şifre hash'i bilerek modelde **yok** (yalnızca `UserDao.LoginCredentials`) |
-| ✅ `dao/AbstractDao<T>` | `UserDao`, `BuildingDao`, `RoomDao`, `StudentDao`, `PlacementDao`, `LeaveRequestDao` | CRUD şablonu (Template Method) |
+| ✅ `dao/AbstractDao<T>` | `UserDao`, `BuildingDao`, `RoomDao`, `StudentDao`, `PlacementDao`, `LeaveRequestDao`, `StudentPortalDao` | CRUD şablonu (Template Method) |
 | ✅ `model/state/LeaveRequestState` | `PendingState`, `ApprovedState`, `RejectedState`, `CancelledState` | `approve()`, `reject()`, `cancel()`, `getDisplayName()`, `isFinal()`, `Transition` üretimi |
 
 Ayrıca `exception/AppException` (abstract) kullanıcıya gösterilebilir Türkçe mesajlı hataların atası:
@@ -168,14 +168,16 @@ src/main/java/tr/edu/klu/yurt/
                                  SchemaInitializer, DemoDataSeeder
     exception/                ✅ AppException (abstract) + alt türler
     model/                    ✅ Role, User (abstract), Student, Staff, Building, Room, Placement,
-                                 StudentOverview, OccupancySummary, LeaveSummary, LeaveStatus, LeaveRequest
+                                 StudentOverview, OccupancySummary, LeaveSummary, LeaveStatus, LeaveRequest,
+                                 RoommateInfo, StudentRoomInfo
     model/state/              ✅ LeaveRequestState (abstract), PendingState, ApprovedState, RejectedState, CancelledState
     dao/                      ✅ AbstractDao<T>, RowMapper, UserDao, LoginCredentials, BuildingDao,
-                                 RoomDao, StudentDao, PlacementDao, LeaveRequestDao
+                                 RoomDao, StudentDao, PlacementDao, LeaveRequestDao, StudentPortalDao
     factory/                  ✅ UserFactory, UserData
     security/                 ✅ PasswordHasher (PBKDF2), HashedPassword
     session/                  ✅ SessionManager (Singleton)
-    service/                  ✅ AuthService, StudentService, RoomService, PlacementService, LeaveRequestService
+    service/                  ✅ AuthService, StudentService, RoomService, PlacementService, LeaveRequestService,
+                                 StudentPortalService
     service/search/           ✅ SearchStrategy, StudentSearchStrategy + 4 strateji, RoomSearchStrategy + 2 strateji
     event/                    ✅ LeaveRequestEvent, LeaveRequestObserver, LeaveRequestEventPublisher
     ui/                       ✅ Navigator (ekran geçişi)
@@ -183,15 +185,15 @@ src/main/java/tr/edu/klu/yurt/
     ui/factory/               ✅ RoleViewFactory (Abstract Factory) + HomePage, RoleMenu, NavigationItem,
                                  MenuBadge, StudentViewFactory, StaffViewFactory, RoleViewFactories
     ui/student/, ui/staff/    ✅ HomePage/Menu + StudentsView, RoomsView, PlacementsView, LeaveRequestsView,
-                                 OnLeaveStudentsView, MyLeaveRequestsView (Faz 6: Profilim, Odam)
+                                 OnLeaveStudentsView, MyLeaveRequestsView, StudentProfileView, MyRoomView
     ui/common/                ✅ Views (sayfa, bilgi kartı, yer tutucu, Türkçe diyalog düğmeleri, confirm),
                                  LeaveCountBadge (Observer: menü sayacı)
 src/main/resources/
     fxml/ (login, main-shell)  css/app.css  db/schema.sql (v2)  db/seed.sql  db/migrations/  app.properties
-src/test/java/...             ✅ JUnit 5 (175 test; UiSmokeTest JavaFX'i başlatır, ekran yoksa atlanır)
-docs/uml/                     ✅ class-diagram.md (Mermaid), er-diagram.png, database-schema.png, use-case.png
-                                 | Faz 8: sequence
-docs/design-patterns.md       Faz 8
+src/test/java/...             ✅ JUnit 5 (__TESTS__ test; UiSmokeTest JavaFX'i başlatır, ekran yoksa atlanır)
+docs/uml/                     ✅ class-diagram.md (Mermaid) + class-diagram.pdf, uml-diyagramlari.pdf (tüm diyagramlar),
+                                 er-diagram.png, database-schema.png, use-case.png, sequence-diagram.png (+ .puml)
+docs/design-patterns.md       ✅ 6 tasarım deseni + 4 abstract class dokümanı
 README.md                     ✅ ekip, görev dağılımı, yol haritası, desenler, UML, çalıştırma, testler, demo hesaplar
 ```
 
@@ -249,10 +251,10 @@ README.md                     ✅ ekip, görev dağılımı, yol haritası, dese
 | 2 | Model + `User`/`AbstractDao` abstract sınıfları, `UserFactory` + `RoleViewFactory` (Abstract Factory), PBKDF2 şifreleme, `AuthService`, `SessionManager`, demo hesaplar, giriş ekranı, rol bazlı ana ekran (menüde sonraki fazlar için yer tutucular); bağımsız inceleme (workflow) bulguları düzeltildi; 35 test | Suylakan | ✅ commit `92e01a9`, push edildi |
 | 3 | Personel: bina/oda CRUD + öğrenci CRUD + arama (Strategy) | Enes Karaküp | ✅ PR #1 (`c9ef562`) |
 | 4 | Yerleştirme ve oda değişikliği; kapasite + tek aktif yerleşim kuralları; doluluk görünümü | Enes Karaküp | ✅ PR #2 (`bed69d6`) |
-| 5 | İzin talepleri: State + Observer; öğrenci talep/iptal ekranı, personel onay/red, tarih aralığında izinliler; şema v2 (`CANCELLED`); 22 yeni test (toplam 77) | Muhammed İsmail Darı | ✅ `asama_5_izin_talepleri` |
-| 6 | Öğrenci profil/oda arkadaşı ekranları, yetki sınırları, mesajlar, arayüz cilası | Muhammed İsmail Darı | ⏳ (oda arkadaşı ekranı Faz 4'ten sonra) |
+| 5 | İzin talepleri: State + Observer; öğrenci talep/iptal ekranı, personel onay/red, tarih aralığında izinliler; şema v2 (`CANCELLED`); 22 yeni test (toplam 77) | Muhammed İsmail Darı | ✅ PR #3 (`e51c7f8`) |
+| 6 | Öğrenci profil/şifre ve oda/oda arkadaşı ekranları (`StudentPortalService`, `StudentPortalDao`), sıkı yetki/gizlilik sınırları, `StudentHomePage` cilası; 8 yeni test (toplam 85) | Muhammed İsmail Darı | ✅ PR #5 (`fffe06f`) |
 | 7 | Testler: herkes kendi fazının testlerini o fazda yazar; Faz 7'de eksik iş kuralı / state testleri tamamlanır, tüm paket yeşil, son entegrasyon | Suylakan (koordinasyon) | ✅ dal `asama-7-8-test-class-diagram`: bağımsız denetim (24 doğrulanmış bulgu) → 98 yeni test (77 → 175; yetki matrisi, rollback, sınır tarihleri, Türkçe sıralama, DB kısıtları, Observer yaşam döngüsü); entegrasyon düzeltmeleri: şema v1→v2 göçü, Observer menü sayacı (`LeaveCountBadge`), çıkışta gözlemci sızıntısı, ileri tarihli çıkışla kapasite aşımı, Türkçe diyalog düğmeleri, kapasite alanı, izin ekranında görünmeyen talebe karar, `LeaveSummary` switch'i, UiSmokeTest'in gerçek DB'ye dokunması. Faz 6 birleşince son kontrol |
-| 8 | UML + doküman: Class diagram + README (Suylakan), ER + Use-Case (Enes), Sequence + `docs/design-patterns.md` (Muhammed); sunum provası | Üçü | 🔄 Class ✅ (`docs/uml/class-diagram.md`), ER + şema + Use-Case ✅, README güncel; Sequence + desen dokümanı bekliyor |
+| 8 | UML + doküman: Class diagram + README (Suylakan), ER + Veritabanı + Use-Case (Enes), Sequence + `docs/design-patterns.md` (Muhammed); sunum provası | Üçü | 🔄 Tüm diyagramlar ✅ (Class: `docs/uml/class-diagram.md` + PDF; ER, Veritabanı, Use-Case, Sequence; tümü `docs/uml/uml-diyagramlari.pdf`), `design-patterns.md` ✅, README ✅; sunum provası kaldı |
 
 Sequence diagram adayı: **Personelin izin talebini onaylaması**
 (Controller → LeaveRequestService → LeaveRequest/State → LeaveRequestDao → Observer'lar).
@@ -296,8 +298,8 @@ bastırma bayrağı eklenmedi.
 - [~] GitHub deposu (https://github.com/Suylakan/Yazilim-Mimarisi); ekip üyelerinin katkıları commit geçmişinde görünür
 - [~] README: amaç, özellikler, teknolojiler, mimari, DB kurulumu, kurulum/çalıştırma adımları, ekip üyeleri + GitHub linkleri — ilk sürümde amaç, ekip + linkler, görevler, teknolojiler, kurulum/çalıştırma, demo hesaplar var; özellik listesi, mimari ayrıntısı ve diyagramlar Faz 8'de
 - [ ] Kullanıcı rolleri ve yetkiler dokümanı
-- [ ] Use-Case, ER, Class (≥2 abstract class), Sequence diyagramları
-- [ ] Desen açıklamaları (amaç, sınıflar, ilişkiler)
+- [~] Use-Case, ER, Veritabanı, Sequence diyagramları ✅; Class diyagramı (≥2 abstract class) bekleniyor
+- [x] Desen açıklamaları (amaç, sınıflar, ilişkiler, §5.5 doğrulaması) — `docs/design-patterns.md`
 - [ ] Sunum: uygulama çalıştırılarak arayüz, işlevler, kod yapısı, DB ilişkileri, desenler anlatılır;
       her ekip üyesi projenin tamamına hâkim olmalı
 

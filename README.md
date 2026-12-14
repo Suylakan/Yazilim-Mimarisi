@@ -1,9 +1,10 @@
+# Yurt Yönetim Sistemi (PRJ-2)
 ![Java 21](https://img.shields.io/badge/Java-21-ED8B00?style=flat&logo=openjdk&logoColor=white)
 ![JavaFX 21](https://img.shields.io/badge/JavaFX-21-007396?style=flat)
 ![Maven](https://img.shields.io/badge/Maven-3.9%2B-C71A36?style=flat&logo=apachemaven&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-3-003B57?style=flat&logo=sqlite&logoColor=white)
 ![JUnit 5](https://img.shields.io/badge/JUnit-5-25A162?style=flat&logo=junit5&logoColor=white)
-# Yurt Yönetim Sistemi (PRJ-2)
+![draw.io](https://img.shields.io/badge/draw.io-UML%20%26%20ER-F08705?style=flat&logo=diagramsdotnet&logoColor=white)
 
 Kırklareli Üniversitesi Mühendislik Fakültesi, Yazılım Mühendisliği Bölümü —
 **Yazılım Mimarisi ve Tasarımı** dersi dönem projesi.
@@ -11,7 +12,7 @@ Kırklareli Üniversitesi Mühendislik Fakültesi, Yazılım Mühendisliği Böl
 Yurt öğrencilerinin profil, oda ve izin işlemlerini; yurt personelinin ise öğrenci, oda,
 yerleştirme ve izin taleplerini yönetebildiği bir Java masaüstü uygulamasıdır.
 
-> **Proje Durumu:** Geliştirme sürüyor. Aşama 1-5 (altyapı, veritabanı, giriş, rol bazlı ana ekranlar, bina/oda ve öğrenci CRUD, Strategy araması, yerleştirme, oda değişikliği, doluluk takibi, izin talepleri, State/Observer desenleri ve izinli öğrenci listesi) ve Aşama 7 (test tamamlama ve entegrasyon: 175 otomatik test, şema yükseltme) tamamlandı. Class, ER, veritabanı şeması ve Use-Case diyagramları hazır. Öğrenci profil/oda ekranları (Aşama 6) ve Sequence diyagramı üzerinde çalışılıyor.
+> **Proje Durumu:** Aşama 1–7 tamamlandı: altyapı, veritabanı, giriş, rol bazlı ana ekranlar, bina/oda ve öğrenci CRUD, Strategy araması, yerleştirme, oda değişikliği, doluluk takibi, izin talepleri (State/Observer), öğrenci profil/şifre ve oda/oda arkadaşı ekranları, test tamamlama ve son entegrasyon (__TESTS__ otomatik test, şema yükseltme, modern arayüz teması). Class, ER, veritabanı şeması, Use-Case ve Sequence diyagramları ile tasarım deseni dokümanı hazır; sunum provası kaldı.
 
 ## Ekip Üyeleri (Ekip 15)
 
@@ -25,8 +26,8 @@ yerleştirme ve izin taleplerini yönetebildiği bir Java masaüstü uygulaması
 
 ### Öğrenci
 - Kullanıcı adı, e-posta veya öğrenci numarası ve şifre ile giriş yapma
-- Kendi profil bilgilerini (telefon, e-posta, adres vb.) görüntüleme ve güncelleme
-- Kaldığı yurt, oda numarası, oda kapasitesi ve yalnızca kendi oda arkadaşlarının temel bilgilerini görme
+- Kendi profil bilgilerini (e-posta, telefon, adres) görüntüleme, güncelleme ve mevcut şifre doğrulamalı şifre değiştirme
+- Kaldığı yurt, oda numarası, oda kapasitesi/özellikleri ve yalnızca kendi oda arkadaşlarının izin verilen temel bilgilerini (ad-soyad, yerleşim tarihi) görme
 - İzin talebi oluşturma, bekleyen talebini iptal etme; taleplerinin durumunu (`Beklemede`, `Onaylandı`, `Reddedildi`, `İptal Edildi`), personel açıklamasını ve geçmiş izinlerini listeleme
 
 ### Yurt Personeli
@@ -41,11 +42,11 @@ yerleştirme ve izin taleplerini yönetebildiği bir Java masaüstü uygulaması
 
 | Üye | Aşamalar (Kod + Testler) | Sorumlu Olduğu Desenler ve Konular | Aşama 8 Dokümanı |
 |---|---|---|---|
-| **Harun Berke Öztürk** | Aşama 1–2 (altyapı, veritabanı, giriş, rol bazlı ana ekran) + Aşama 7 (test koordinasyonu, son entegrasyon) | Singleton, Factory / Abstract Factory, Template Method, Abstract class (`User`, `AbstractDao`) | Class diagram |
+| **Harun Berke Öztürk** | Aşama 1–2 (altyapı, veritabanı, giriş, rol bazlı ana ekran) + Aşama 7 (test koordinasyonu, son entegrasyon) | Singleton, Factory / Abstract Factory, Template Method, Abstract class (`User`, `AbstractDao`) | Class diagram, README oluşturma |
 | **Enes Karaküp** | Aşama 3 (bina/oda + öğrenci CRUD, arama) + Aşama 4 (yerleştirme, oda değişikliği, kapasite ve tek aktif yerleşim kuralları, doluluk) | Strategy, CRUD, veritabanı işlemleri, iş kuralları | ER diagram, Veritabanı şeması, Use-Case diagram |
-| **Muhammed İsmail Darı** | Aşama 5 (izin talepleri: öğrenci talebi, personel onay/red, izinli öğrenciler) + Aşama 6 (öğrenci profil ve oda arkadaşı ekranları, yetki sınırları) | State, Observer, abstract `LeaveRequestState` | Sequence diagram, tasarım deseni dokümanı |
+| **Muhammed İsmail Darı** | Aşama 5 (izin talepleri: öğrenci talebi, personel onay/red, izinli öğrenciler) + Aşama 6 (öğrenci profil ve oda arkadaşı ekranları, yetki sınırları) | State, Observer, abstract `LeaveRequestState` | Sequence diagram, tasarım deseni dokümanını oluşturma |
 
-Arayüz geliştirme, UML diyagramları ve README dokümantasyonu ekipçe ortak yürütülmektedir.
+Arayüz geliştirme, UML diyagramları ve README güncellemeleri ekipçe ortak yürütülmektedir.
 
 ### Yol haritası
 
@@ -56,9 +57,9 @@ Arayüz geliştirme, UML diyagramları ve README dokümantasyonu ekipçe ortak y
 | 3 | Bina/oda ve öğrenci CRUD, arama (Strategy) | Enes Karaküp | ✅ Tamamlandı |
 | 4 | Yerleştirme, oda değişikliği, kapasite ve aktif yerleşim kuralları, doluluk | Enes Karaküp | ✅ Tamamlandı |
 | 5 | İzin talepleri (State, Observer), iptal/onay/red ve izinli öğrenci listesi | Muhammed İsmail Darı | ✅ Tamamlandı |
-| 6 | Öğrenci profil ve oda arkadaşı ekranları, yetki sınırları | Muhammed İsmail Darı | ⏳ Devam ediyor |
-| 7 | Eksik testlerin tamamlanması ve son entegrasyon | Harun Berke Öztürk | ✅ Tamamlandı (Aşama 6 birleşince son kontrol) |
-| 8 | UML diyagramları, tasarım deseni dokümanı, README, sunum hazırlığı | Tüm ekip | ⏳ Devam ediyor |
+| 6 | Öğrenci profil/şifre ve oda arkadaşı ekranları, yetki sınırları | Muhammed İsmail Darı | ✅ Tamamlandı |
+| 7 | Eksik testlerin tamamlanması ve son entegrasyon | Harun Berke Öztürk | ✅ Tamamlandı |
+| 8 | UML diyagramları, tasarım deseni dokümanı, README, sunum hazırlığı | Tüm ekip | 🔄 Diyagramlar, PDF ve dokümanlar hazır; sunum provası kaldı |
 
 ## Kullanılan teknolojiler
 
@@ -84,7 +85,7 @@ Uygulama katmanlı mimariyle geliştirilmektedir:
 | State | ✅ Uygulandı | `LeaveRequest`, `LeaveRequestState` (`PendingState`, `ApprovedState`, `RejectedState`, `CancelledState`) |
 | Observer | ✅ Uygulandı | `LeaveRequestObserver`, `LeaveRequestEventPublisher`, `LeaveRequestEvent`; gözlemciler: menüdeki bekleyen talep sayacı (`LeaveCountBadge`) ve izin ekranları |
 
-Desenlerin hangi sınıflarla uygulandığı [Class Diyagramı](docs/uml/class-diagram.md) dokümanında desen desen gösterilir. Her desenin amacı ve çözdüğü problem Aşama 8'de ayrı bir dokümanda detaylandırılacaktır.
+Her desenin amacı, çözdüğü problem, projedeki sınıfları, sınıf ilişkileri ve soyut sınıf açıklamaları [docs/design-patterns.md](docs/design-patterns.md) dokümanında detaylandırılmıştır. Desenlerin sınıf yapısı [Class Diyagramı](docs/uml/class-diagram.md) dokümanında desen desen gösterilir.
 
 ## UML diyagramları ve veritabanı şeması
 
@@ -94,7 +95,7 @@ Desenlerin hangi sınıflarla uygulandığı [Class Diyagramı](docs/uml/class-d
 | ER Diyagramı (Kavramsal) | ✅ Hazır | Enes Karaküp | [er-diagram.png](docs/uml/er-diagram.png) |
 | Veritabanı Şeması (İlişkisel) | ✅ Hazır | Enes Karaküp | [database-schema.png](docs/uml/database-schema.png) |
 | Use-Case Diyagramı | ✅ Hazır | Enes Karaküp | [use-case.png](docs/uml/use-case.png) |
-| Sequence Diyagramı | ⏳ Devam ediyor | Muhammed İsmail Darı | — |
+| Sequence Diyagramı | ✅ Hazır | Muhammed İsmail Darı | [sequence-diagram.png](docs/uml/sequence-diagram.png) |
 
 <details>
 <summary>ER Diyagramı önizlemesi</summary>
@@ -114,6 +115,13 @@ Desenlerin hangi sınıflarla uygulandığı [Class Diyagramı](docs/uml/class-d
 <summary>Use-Case Diyagramı önizlemesi</summary>
 
 ![Use-Case Diyagramı](docs/uml/use-case.png)
+
+</details>
+
+<details>
+<summary>Sequence Diyagramı önizlemesi</summary>
+
+![Sequence Diyagramı](docs/uml/sequence-diagram.png)
 
 </details>
 
