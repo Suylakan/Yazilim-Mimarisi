@@ -171,7 +171,17 @@ Giriş; kullanıcı adı, e-posta veya öğrenci numarasıyla yapılabilir.
 | Personel | `personel` | — | `Personel123` |
 | Öğrenci | `ogrenci1` … `ogrenci4` | 2024010001 … 2024010004 | `Ogrenci123` |
 
-### Çalışma Kuralları
+## Çalışma Kuralları
 
 - Her ekip üyesi **kendi GitHub hesabından** commit atar.
 - Her aşama ayrı bir branch üzerinde geliştirilir (ör. `asama-3-oda-ogrenci`) ve Pull Request ile `main` dalına alınır; PR başka bir ekip üyesi tarafından incelenir.
+
+## Gelecek Geliştirmeler
+
+Mevcut katmanlı mimari ve tasarım desenleri korunarak sonraki sürümlerde eklenebilecek planlı iyileştirmeler:
+
+- **Kurulum Paketi (Executable):** `jpackage` ile ayrıca Java kurulumu gerektirmeyen Windows (`.exe` / `.msi`) ve macOS/Linux paketlerinin üretilip GitHub Releases üzerinden dağıtılması
+- **Öğrenci Profil Fotoğrafı / Avatar Seçimi:** Öğrencilerin profil ekranından fotoğraf yükleyebilmesi veya hazır avatar seçebilmesi
+- **Rapor Dışa Aktarma:** Oda doluluk oranları, öğrenci listeleri ve izin kayıtlarının PDF / Excel (`.xlsx`) formatında dışa aktarılması
+- **Otomatik Bildirimler:** İzin talebi sonuçlandığında mevcut Observer altyapısına yeni bir gözlemci eklenerek e-posta veya masaüstü bildirimi gönderilmesi
+- **Veritabanı Yedekleme ve Geri Yükleme:** Personel panelinden tek tıkla SQLite veritabanı yedeği alma ve geri yükleme
