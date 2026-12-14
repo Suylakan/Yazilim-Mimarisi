@@ -6,9 +6,7 @@ import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
-import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
-import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.Tab;
@@ -41,7 +39,8 @@ import java.util.Objects;
  * onayladığı veya reddettiği ekran (PRJ-2 B.10–B.11).
  *
  * <p><b>Observer</b> deseninde somut gözlemcidir: izin talebi olaylarında bekleyen talep
- * sayacını, sekme başlığını ve tabloları otomatik günceller.
+ * sayacını, sekme başlığını ve tabloları otomatik günceller. Kendi onay/red işleminden sonra da
+ * tabloları doğrudan yenilemez; servisin yayınladığı olayla, menüdeki sayaçla birlikte güncellenir.
  */
 public class LeaveRequestsView implements LeaveRequestObserver {
 
@@ -75,6 +74,7 @@ public class LeaveRequestsView implements LeaveRequestObserver {
 
     private List<LeaveRequest> allRequests = new ArrayList<>();
     private LeaveRequest selectedRequest;
+    private TabPane tabPane;
 
     public LeaveRequestsView() {
         this(new LeaveRequestService());
@@ -202,6 +202,7 @@ public class LeaveRequestsView implements LeaveRequestObserver {
                 selectRequest(allTable.getSelectionModel().getSelectedItem());
             }
         });
+        tabPane = tabs;
         return tabs;
     }
 
@@ -309,13 +310,13 @@ public class LeaveRequestsView implements LeaveRequestObserver {
         }
 
         String actionWord = approve ? "onaylanacak" : "reddedilecek";
-        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
-        confirm.setTitle(approve ? "İzin Talebini Onayla" : "İzin Talebini Reddet");
-        confirm.setHeaderText(selectedRequest.getStudentFullName() + " öğrencisinin "
-                + selectedRequest.getStartDate().format(DATE_FORMAT) + " – "
-                + selectedRequest.getEndDate().format(DATE_FORMAT) + " izin talebi " + actionWord + ".");
-        confirm.setContentText("Bu karar kaydedildikten sonra değiştirilemez. Devam edilsin mi?");
-        if (confirm.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) {
+        boolean confirmed = Views.confirm(
+                approve ? "İzin Talebini Onayla" : "İzin Talebini Reddet",
+                selectedRequest.getStudentFullName() + " öğrencisinin "
+                        + selectedRequest.getStartDate().format(DATE_FORMAT) + " – "
+                        + selectedRequest.getEndDate().format(DATE_FORMAT) + " izin talebi " + actionWord + ".",
+                "Bu karar kaydedildikten sonra değiştirilemez. Devam edilsin mi?");
+        if (!confirmed) {
             return;
         }
 
@@ -325,7 +326,8 @@ public class LeaveRequestsView implements LeaveRequestObserver {
                     ? leaveRequestService.approveRequest(selectedRequest.getId(), note)
                     : leaveRequestService.rejectRequest(selectedRequest.getId(), note);
             staffNoteArea.clear();
-            refreshAll();
+            // Tablolar ve sayaçlar burada ayrıca yenilenmez: servis karar sonrası olay yayınlar ve bu
+            // ekran (gözlemci olarak) onLeaveRequestEvent ile yenilenir; menüdeki sayaç da aynı olayla güncellenir.
             showInfo(result.getStudentFullName() + " öğrencisinin izin talebi \""
                     + result.getStatusDisplayName() + "\" olarak güncellendi.");
         } catch (AppException e) {
@@ -341,17 +343,20 @@ public class LeaveRequestsView implements LeaveRequestObserver {
             List<LeaveRequest> pending = leaveRequestService.listPendingRequests();
             allRequests = leaveRequestService.listAllRequests();
 
+            long previousId = selectedRequest == null ? -1 : selectedRequest.getId();
+
             pendingTable.setItems(FXCollections.observableArrayList(pending));
             pendingTable.refresh();
             pendingTab.setText("Bekleyen Talepler (" + pending.size() + ")");
             updateCounters();
             applyAllFilter();
 
-            if (!pending.isEmpty()) {
-                pendingTable.getSelectionModel().selectFirst();
-                selectRequest(pending.get(0));
+            // Detay paneli yalnızca görünen sekmedeki seçimi gösterir; gizli sekmeden otomatik seçim
+            // yapılmaz (aksi hâlde Onayla/Reddet görünmeyen bir talebe uygulanabilirdi).
+            if (tabPane != null && tabPane.getSelectionModel().getSelectedItem() == allTab) {
+                restoreSelection(allTable, previousId, false);
             } else {
-                selectRequest(null);
+                restoreSelection(pendingTable, previousId, true);
             }
         } catch (AppException e) {
             showError(e.getMessage());
@@ -359,6 +364,23 @@ public class LeaveRequestsView implements LeaveRequestObserver {
             e.printStackTrace();
             showError("İzin talepleri yüklenirken beklenmedik bir hata oluştu.");
         }
+    }
+
+    /**
+     * Tablodaki seçimi aynı id'li talebe geri yükler. Talep artık listede yoksa
+     * {@code fallbackToFirst} ise ilk satır, değilse hiçbir satır seçilmez.
+     */
+    private void restoreSelection(TableView<LeaveRequest> table, long previousId, boolean fallbackToFirst) {
+        LeaveRequest target = table.getItems().stream()
+                .filter(r -> r.getId() == previousId)
+                .findFirst()
+                .orElse(fallbackToFirst && !table.getItems().isEmpty() ? table.getItems().get(0) : null);
+        if (target == null) {
+            table.getSelectionModel().clearSelection();
+        } else {
+            table.getSelectionModel().select(target);
+        }
+        selectRequest(target);
     }
 
     private void updateCounters() {

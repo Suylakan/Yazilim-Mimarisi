@@ -6,7 +6,6 @@ import javafx.event.ActionEvent;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
-import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
@@ -35,7 +34,6 @@ import java.time.format.DateTimeFormatter;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 /**
  * Personelin öğrenci CRUD, detay/izin geçmişi görüntüleme ve Strategy tabanlı arama yaptığı ekran
@@ -228,7 +226,7 @@ public class StudentsView {
         Dialog<StudentOverview> dialog = new Dialog<>();
         dialog.setTitle(existing == null ? "Yeni Öğrenci Kaydı" : "Öğrenci Bilgilerini Güncelle");
         ButtonType saveType = new ButtonType("Kaydet", ButtonBar.ButtonData.OK_DONE);
-        dialog.getDialogPane().getButtonTypes().addAll(saveType, ButtonType.CANCEL);
+        dialog.getDialogPane().getButtonTypes().addAll(saveType, Views.CANCEL);
 
         TextField firstNameField = new TextField(existing == null ? "" : existing.getFirstName());
         TextField lastNameField = new TextField(existing == null ? "" : existing.getLastName());
@@ -368,7 +366,7 @@ public class StudentsView {
 
         Dialog<Void> dialog = new Dialog<>();
         dialog.setTitle("Öğrenci Detayı — " + student.getFullName());
-        dialog.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
+        dialog.getDialogPane().getButtonTypes().add(Views.CLOSE);
         dialog.getDialogPane().setContent(content);
         dialog.showAndWait();
     }
@@ -407,11 +405,7 @@ public class StudentsView {
     }
 
     private static boolean confirm(String title, String message) {
-        Alert alert = new Alert(Alert.AlertType.CONFIRMATION, message, ButtonType.OK, ButtonType.CANCEL);
-        alert.setTitle(title);
-        alert.setHeaderText(null);
-        Optional<ButtonType> result = alert.showAndWait();
-        return result.isPresent() && result.get() == ButtonType.OK;
+        return Views.confirm(title, null, message);
     }
 
     private void showError(String message) {

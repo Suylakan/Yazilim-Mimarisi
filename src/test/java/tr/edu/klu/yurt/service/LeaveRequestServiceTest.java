@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import tr.edu.klu.yurt.config.DemoDataSeeder;
 import tr.edu.klu.yurt.config.TestDatabase;
+import tr.edu.klu.yurt.dao.LeaveRequestDao;
 import tr.edu.klu.yurt.dao.UserDao;
 import tr.edu.klu.yurt.event.LeaveRequestEvent;
 import tr.edu.klu.yurt.event.LeaveRequestEventPublisher;
@@ -14,17 +15,27 @@ import tr.edu.klu.yurt.exception.ValidationException;
 import tr.edu.klu.yurt.model.LeaveRequest;
 import tr.edu.klu.yurt.model.LeaveStatus;
 import tr.edu.klu.yurt.model.LeaveSummary;
+import tr.edu.klu.yurt.model.User;
 import tr.edu.klu.yurt.security.PasswordHasher;
 import tr.edu.klu.yurt.session.SessionManager;
 
 import java.nio.file.Path;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -241,5 +252,239 @@ class LeaveRequestServiceTest {
                 TODAY.plusDays(5), TODAY.plusDays(6));
         assertEquals(1, dayFiveOnly.size());
         assertEquals("Elif Şahin", dayFiveOnly.get(0).getStudentFullName());
+    }
+
+    @Test
+    void studentSeesOwnRequestsWithDecisionNotesAndPastHistory() throws SQLException {
+        // OGR-6/7/8, SYS-2: öğrenci yalnızca kendi taleplerini, durumlarını, personel açıklamalarını
+        // ve geçmiş taleplerini görür.
+        User ahmet = authService.login("ogrenci1", DEMO_STUDENT_PASSWORD);
+        LeaveRequest requestA = leaveRequestService.createRequest(TODAY.plusDays(2), TODAY.plusDays(4), "Aile ziyareti");
+        LeaveRequest requestB = leaveRequestService.createRequest(TODAY.plusDays(10), TODAY.plusDays(12), "Etkinlik");
+
+        authService.login("ogrenci2", DEMO_STUDENT_PASSWORD);
+        LeaveRequest requestC = leaveRequestService.createRequest(TODAY.plusDays(2), TODAY.plusDays(3), "Bayram");
+
+        User staff = authService.login("personel", DEMO_STAFF_PASSWORD);
+        // Geçmişte onaylanmış bir talep doğrudan veritabanına eklenir (servis geçmiş tarihe izin vermez).
+        LocalDateTime pastDecidedAt = LocalDateTime.of(2026, 10, 28, 9, 30, 0);
+        long pastId = insertDecidedRequest(ahmet.getId(), TODAY.minusDays(40), TODAY.minusDays(37),
+                "Kurban Bayramı", LeaveStatus.APPROVED, "Geçmiş onay", staff.getId(),
+                LocalDateTime.of(2026, 10, 27, 10, 0, 0), pastDecidedAt);
+
+        leaveRequestService.approveRequest(requestA.getId(), "İyi yolculuklar");
+        leaveRequestService.rejectRequest(requestB.getId(), "Sınav haftası");
+
+        authService.login("ogrenci1", DEMO_STUDENT_PASSWORD);
+        List<LeaveRequest> mine = leaveRequestService.listMyRequests();
+
+        assertEquals(3, mine.size());
+        assertTrue(mine.stream().allMatch(r -> r.getStudentId() == ahmet.getId()));
+        assertTrue(mine.stream().noneMatch(r -> r.getId() == requestC.getId()));
+        // LeaveRequestDao.findByStudentId: ORDER BY start_date DESC, id DESC (en yeni izin önce)
+        assertEquals(List.of(requestB.getId(), requestA.getId(), pastId),
+                mine.stream().map(LeaveRequest::getId).toList());
+
+        LeaveRequest rejected = mine.get(0);
+        assertEquals(LeaveStatus.REJECTED, rejected.getStatus());
+        assertEquals("Reddedildi", rejected.getStatusDisplayName());
+        assertEquals("Sınav haftası", rejected.getStaffNote());
+        assertEquals("Ayşe Yılmaz", rejected.getDecidedByName());
+        assertNotNull(rejected.getDecidedAt());
+
+        LeaveRequest approved = mine.get(1);
+        assertEquals(LeaveStatus.APPROVED, approved.getStatus());
+        assertEquals("Onaylandı", approved.getStatusDisplayName());
+        assertEquals("İyi yolculuklar", approved.getStaffNote());
+        assertEquals("Ayşe Yılmaz", approved.getDecidedByName());
+
+        LeaveRequest past = mine.get(2);
+        assertEquals(LeaveStatus.APPROVED, past.getStatus());
+        assertTrue(past.isPast(TODAY));
+        assertEquals("Kurban Bayramı", past.getReason());
+        assertEquals("Geçmiş onay", past.getStaffNote());
+        assertEquals("Ayşe Yılmaz", past.getDecidedByName());
+        assertEquals(pastDecidedAt, past.getDecidedAt());
+
+        // Diğer öğrenci yalnızca kendi bekleyen talebini görür (SYS-2)
+        authService.login("ogrenci2", DEMO_STUDENT_PASSWORD);
+        List<LeaveRequest> mehmetRequests = leaveRequestService.listMyRequests();
+        assertEquals(List.of(requestC.getId()), mehmetRequests.stream().map(LeaveRequest::getId).toList());
+        assertEquals(LeaveStatus.PENDING, mehmetRequests.get(0).getStatus());
+        assertNull(mehmetRequests.get(0).getStaffNote());
+        assertNull(mehmetRequests.get(0).getDecidedByName());
+    }
+
+    @Test
+    void pendingQueueListsOldestFirstAndExcludesFinalRequests() {
+        // PER-10/11: bekleyen kuyruk en eski başvurudan başlar; iptal edilen talep kuyrukta yer almaz
+        // ve veritabanından okunan "İptal Edildi" durumu (State) yeni karara izin vermez.
+        authService.login("ogrenci1", DEMO_STUDENT_PASSWORD);
+        LeaveRequest r1 = leaveRequestService.createRequest(TODAY.plusDays(2), TODAY.plusDays(3), "Aile ziyareti");
+        authService.login("ogrenci2", DEMO_STUDENT_PASSWORD);
+        LeaveRequest r2 = leaveRequestService.createRequest(TODAY.plusDays(4), TODAY.plusDays(6), "Sağlık kontrolü");
+        authService.login("ogrenci3", DEMO_STUDENT_PASSWORD);
+        LeaveRequest r3 = leaveRequestService.createRequest(TODAY.plusDays(1), TODAY.plusDays(2), "Konser");
+        leaveRequestService.cancelMyRequest(r3.getId());
+        events.clear();
+
+        authService.login("personel", DEMO_STAFF_PASSWORD);
+        List<LeaveRequest> pending = leaveRequestService.listPendingRequests();
+        assertEquals(List.of(r1.getId(), r2.getId()), pending.stream().map(LeaveRequest::getId).toList());
+        assertEquals(List.of("Ahmet Kaya", "Mehmet Demir"),
+                pending.stream().map(LeaveRequest::getStudentFullName).toList());
+
+        assertEquals(List.of(r3.getId()), leaveRequestService.listRequestsByStatus(LeaveStatus.CANCELLED)
+                .stream().map(LeaveRequest::getId).toList());
+        assertEquals(3, leaveRequestService.listRequestsByStatus(null).size());
+        assertEquals(3, leaveRequestService.listAllRequests().size());
+        assertEquals(2L, leaveRequestService.countPendingRequests());
+
+        // İptal edilmiş talep onaylanamaz (CancelledState)
+        ValidationException error = assertThrows(ValidationException.class, () ->
+                leaveRequestService.approveRequest(r3.getId(), "x"));
+        assertEquals("Bu izin talebi zaten \"İptal Edildi\" durumunda; onaylanamaz.", error.getMessage());
+
+        LeaveRequest stored = new LeaveRequestDao(database).findById(r3.getId()).orElseThrow();
+        assertEquals(LeaveStatus.CANCELLED, stored.getStatus());
+        assertNull(stored.getDecidedBy());
+        assertNull(stored.getStaffNote());
+        assertEquals(2L, leaveRequestService.countPendingRequests());
+        assertTrue(events.isEmpty());
+    }
+
+    @Test
+    void overlapRuleConsidersApprovedBlocksRejectedFreesAndIsInclusive() {
+        // OGR-5, ORT-5: onaylı talep çakışmayı engeller (sınır günleri dahil), reddedilen talep engellemez.
+        authService.login("ogrenci1", DEMO_STUDENT_PASSWORD);
+        LeaveRequest requestA = leaveRequestService.createRequest(TODAY.plusDays(5), TODAY.plusDays(8), "Aile ziyareti");
+        LeaveRequest requestB = leaveRequestService.createRequest(TODAY.plusDays(20), TODAY.plusDays(22), "Yarışma");
+
+        authService.login("personel", DEMO_STAFF_PASSWORD);
+        leaveRequestService.approveRequest(requestA.getId(), null);
+        leaveRequestService.rejectRequest(requestB.getId(), "Uygun değil");
+        events.clear();
+
+        authService.login("ogrenci1", DEMO_STUDENT_PASSWORD);
+        // Bitiş günü (TODAY+8) onaylı talebin son günüyle aynı: kesişim kapsayıcıdır
+        ValidationException endBoundary = assertThrows(ValidationException.class, () ->
+                leaveRequestService.createRequest(TODAY.plusDays(8), TODAY.plusDays(9), "Uzatma"));
+        assertTrue(endBoundary.getMessage().contains("Onaylandı"));
+        assertEquals("Bu tarihlerle çakışan \"Onaylandı\" durumunda bir izin talebiniz zaten var "
+                + "(18.12.2026 – 21.12.2026).", endBoundary.getMessage());
+        // Başlangıç günü (TODAY+5) onaylı talebin ilk günüyle aynı
+        assertThrows(ValidationException.class, () ->
+                leaveRequestService.createRequest(TODAY.plusDays(3), TODAY.plusDays(5), "Erken çıkış"));
+
+        // Onaylı talebin ertesi günü başlayan talep çakışmaz
+        LeaveRequest adjacent = leaveRequestService.createRequest(TODAY.plusDays(9), TODAY.plusDays(10), "Uzatma");
+        assertEquals(LeaveStatus.PENDING, adjacent.getStatus());
+
+        // Reddedilen talebin tarihleri yeniden kullanılabilir
+        LeaveRequest overRejected = leaveRequestService.createRequest(TODAY.plusDays(21), TODAY.plusDays(23), "Yarışma");
+        assertEquals(LeaveStatus.PENDING, overRejected.getStatus());
+
+        assertEquals(2, events.size());
+        assertTrue(events.stream().allMatch(e -> e.type() == LeaveRequestEvent.Type.CREATED));
+        assertEquals(List.of(adjacent.getId(), overRejected.getId()),
+                events.stream().map(e -> e.request().getId()).toList());
+    }
+
+    @Test
+    void acceptsSingleDayAndTodayAndRejectsNullDatesWithTurkishMessages() {
+        // SYS-5: başlangıç = bitiş (tek gün) ve bugünden başlayan talepler geçerlidir.
+        authService.login("ogrenci1", DEMO_STUDENT_PASSWORD);
+        LeaveRequest today = leaveRequestService.createRequest(TODAY, TODAY, "Doktor randevusu");
+        assertEquals(1L, today.getDayCount());
+        assertEquals(LeaveStatus.PENDING, today.getStatus());
+        assertEquals(TODAY, today.getStartDate());
+
+        LeaveRequest later = leaveRequestService.createRequest(TODAY.plusDays(30), TODAY.plusDays(30), "Sınav");
+        assertEquals(1L, later.getDayCount());
+        assertEquals(LeaveStatus.PENDING, later.getStatus());
+
+        ValidationException nullStart = assertThrows(ValidationException.class, () ->
+                leaveRequestService.createRequest(null, TODAY.plusDays(2), "Neden"));
+        assertEquals("Başlangıç tarihi boş bırakılamaz.", nullStart.getMessage());
+
+        ValidationException nullEnd = assertThrows(ValidationException.class, () ->
+                leaveRequestService.createRequest(TODAY.plusDays(2), null, "Neden"));
+        assertEquals("Bitiş tarihi boş bırakılamaz.", nullEnd.getMessage());
+
+        ValidationException reversed = assertThrows(ValidationException.class, () ->
+                leaveRequestService.createRequest(TODAY.plusDays(3), TODAY.plusDays(2), "Neden"));
+        assertEquals("Başlangıç tarihi bitiş tarihinden sonra olamaz.", reversed.getMessage());
+        assertEquals(2, events.size());
+
+        // Tek günlük aralık personel listesinde de geçerlidir
+        authService.login("personel", DEMO_STAFF_PASSWORD);
+        List<LeaveRequest> beforeApproval = assertDoesNotThrow(() ->
+                leaveRequestService.listApprovedStudentsInRange(TODAY, TODAY));
+        assertTrue(beforeApproval.isEmpty());
+
+        leaveRequestService.approveRequest(today.getId(), null);
+        List<LeaveRequest> afterApproval = leaveRequestService.listApprovedStudentsInRange(TODAY, TODAY);
+        assertEquals(List.of(today.getId()), afterApproval.stream().map(LeaveRequest::getId).toList());
+    }
+
+    @Test
+    void approvedRangeUsesTurkishCollation() {
+        // CLAUDE.md §9: binary sıralamada "Çağla" en sona düşer; Türkçe sıralamada C < Ç < D.
+        authService.login("personel", DEMO_STAFF_PASSWORD);
+        String password = "Sifre123";
+        studentService.createStudent("cemak", "cem.ak@ornek.edu.tr", password,
+                "Cem", "Ak", null, "2024020001", null);
+        studentService.createStudent("caglaak", "cagla.ak@ornek.edu.tr", password,
+                "Çağla", "Ak", null, "2024020002", null);
+        studentService.createStudent("denizak", "deniz.ak@ornek.edu.tr", password,
+                "Deniz", "Ak", null, "2024020003", null);
+
+        // Talepler ters sırada açılır: DAO'nun id sırası (Deniz, Çağla, Cem) beklenen sırayla
+        // örtüşmesin; sonucu yalnızca servisin Türkçe sıralaması doğru verebilsin.
+        List<Long> requestIds = new ArrayList<>();
+        for (String username : List.of("denizak", "caglaak", "cemak")) {
+            authService.login(username, password);
+            requestIds.add(leaveRequestService.createRequest(
+                    TODAY.plusDays(2), TODAY.plusDays(4), "Hafta sonu").getId());
+        }
+
+        authService.login("personel", DEMO_STAFF_PASSWORD);
+        for (long id : requestIds) {
+            leaveRequestService.approveRequest(id, null);
+        }
+
+        Set<String> newStudents = Set.of("Cem Ak", "Çağla Ak", "Deniz Ak");
+        List<String> names = leaveRequestService.listApprovedStudentsInRange(TODAY.plusDays(1), TODAY.plusDays(5))
+                .stream()
+                .map(LeaveRequest::getStudentFullName)
+                .filter(newStudents::contains)
+                .toList();
+        assertEquals(List.of("Cem Ak", "Çağla Ak", "Deniz Ak"), names);
+    }
+
+    /** Servisin izin vermediği geçmiş tarihli, sonuçlanmış bir talebi doğrudan veritabanına ekler. */
+    private long insertDecidedRequest(long studentId, LocalDate startDate, LocalDate endDate, String reason,
+                                      LeaveStatus status, String staffNote, long staffId,
+                                      LocalDateTime createdAt, LocalDateTime decidedAt) throws SQLException {
+        String sql = "INSERT INTO leave_requests (student_id, start_date, end_date, reason, status, "
+                + "staff_note, decided_by, created_at, decided_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        DateTimeFormatter dateTimeFormat = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+        try (Connection connection = database.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            statement.setLong(1, studentId);
+            statement.setString(2, startDate.toString());
+            statement.setString(3, endDate.toString());
+            statement.setString(4, reason);
+            statement.setString(5, status.name());
+            statement.setString(6, staffNote);
+            statement.setLong(7, staffId);
+            statement.setString(8, createdAt.format(dateTimeFormat));
+            statement.setString(9, decidedAt.format(dateTimeFormat));
+            statement.executeUpdate();
+            try (ResultSet keys = statement.getGeneratedKeys()) {
+                assertTrue(keys.next());
+                return keys.getLong(1);
+            }
+        }
     }
 }

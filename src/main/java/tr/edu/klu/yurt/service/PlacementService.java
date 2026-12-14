@@ -14,6 +14,7 @@ import tr.edu.klu.yurt.model.Room;
 import tr.edu.klu.yurt.session.SessionManager;
 
 import java.text.Collator;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Comparator;
@@ -40,6 +41,7 @@ public class PlacementService {
     private final RoomDao roomDao;
     private final StudentDao studentDao;
     private final SessionManager sessionManager;
+    private final Clock clock;
 
     /** Uygulama içinde gerçek bağımlılıklarla kullanılan kurucu. */
     public PlacementService() {
@@ -48,17 +50,28 @@ public class PlacementService {
 
     /** Testlerde geçici veritabanı ({@code TestDatabase}) ile kullanılmak üzere yardımcı kurucu. */
     public PlacementService(ConnectionProvider connections, SessionManager sessionManager) {
+        this(connections, sessionManager, Clock.systemDefaultZone());
+    }
+
+    /** Testlerde sabit bir "bugün" ile kullanılmak üzere kurucu. */
+    public PlacementService(ConnectionProvider connections, SessionManager sessionManager, Clock clock) {
         this(connections, new PlacementDao(connections), new RoomDao(connections),
-                new StudentDao(connections), sessionManager);
+                new StudentDao(connections), sessionManager, clock);
     }
 
     public PlacementService(ConnectionProvider connections, PlacementDao placementDao,
                             RoomDao roomDao, StudentDao studentDao, SessionManager sessionManager) {
+        this(connections, placementDao, roomDao, studentDao, sessionManager, Clock.systemDefaultZone());
+    }
+
+    public PlacementService(ConnectionProvider connections, PlacementDao placementDao,
+                            RoomDao roomDao, StudentDao studentDao, SessionManager sessionManager, Clock clock) {
         this.connections = Objects.requireNonNull(connections, "connections");
         this.placementDao = Objects.requireNonNull(placementDao, "placementDao");
         this.roomDao = Objects.requireNonNull(roomDao, "roomDao");
         this.studentDao = Objects.requireNonNull(studentDao, "studentDao");
         this.sessionManager = Objects.requireNonNull(sessionManager, "sessionManager");
+        this.clock = Objects.requireNonNull(clock, "clock");
     }
 
     // ------------------------------------------------------------------
@@ -187,6 +200,12 @@ public class PlacementService {
         if (transferDate == null) {
             throw new ValidationException("Oda değişikliği tarihi boş bırakılamaz.");
         }
+        // Aktif yerleşim "bitiş tarihi boş" demektir; ileri tarihli bitiş yatağı hemen boşaltır ve
+        // kapasite kuralının (PRJ-2 B.8) aşılmasına yol açar. Bu yüzden değişiklik en geç bugün kaydedilir.
+        if (transferDate.isAfter(LocalDate.now(clock))) {
+            throw new ValidationException(
+                    "Oda değişikliği tarihi bugünden sonraki bir gün olamaz; değişikliği gerçekleştiği gün kaydedin.");
+        }
 
         return connections.inTransaction(connection -> {
             Placement currentActive = placementDao.findActiveByStudentId(connection, studentId)
@@ -231,6 +250,11 @@ public class PlacementService {
         sessionManager.requireRole(Role.STAFF);
         if (endDate == null) {
             throw new ValidationException("Çıkış tarihi boş bırakılamaz.");
+        }
+        // İleri tarihli çıkış yatağı hemen boşaltıp kapasite kuralını delerdi (bkz. transferStudent).
+        if (endDate.isAfter(LocalDate.now(clock))) {
+            throw new ValidationException(
+                    "Çıkış tarihi bugünden sonraki bir gün olamaz; çıkışı gerçekleştiği gün kaydedin.");
         }
 
         return connections.inTransaction(connection -> {

@@ -3,6 +3,7 @@ package tr.edu.klu.yurt.ui.shell;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
+import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.Label;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
@@ -10,6 +11,7 @@ import tr.edu.klu.yurt.model.User;
 import tr.edu.klu.yurt.session.SessionManager;
 import tr.edu.klu.yurt.ui.Navigator;
 import tr.edu.klu.yurt.ui.factory.HomePage;
+import tr.edu.klu.yurt.ui.factory.MenuBadge;
 import tr.edu.klu.yurt.ui.factory.NavigationItem;
 import tr.edu.klu.yurt.ui.factory.RoleMenu;
 import tr.edu.klu.yurt.ui.factory.RoleViewFactories;
@@ -40,6 +42,7 @@ public class MainShellController {
     private StackPane contentArea;
 
     private final List<Button> menuButtons = new ArrayList<>();
+    private final List<MenuBadge> activeBadges = new ArrayList<>();
 
     @FXML
     private void initialize() {
@@ -65,9 +68,25 @@ public class MainShellController {
         button.getStyleClass().add("nav-button");
         button.setMaxWidth(Double.MAX_VALUE);
         button.setOnAction(event -> open(item, button));
+        if (item.badge() != null) {
+            attachBadge(button, item.badge());
+        }
         menuButtons.add(button);
         menuBox.getChildren().add(button);
         return button;
+    }
+
+    /** Rozeti düğmenin sağında gösterir ve oturum boyunca etkinleştirir. */
+    private void attachBadge(Button button, MenuBadge badge) {
+        Label badgeLabel = new Label();
+        badgeLabel.getStyleClass().add("nav-badge");
+        badgeLabel.textProperty().bind(badge.textProperty());
+        badgeLabel.visibleProperty().bind(badge.textProperty().isNotEmpty());
+        button.setGraphic(badgeLabel);
+        button.setContentDisplay(ContentDisplay.RIGHT);
+        button.setGraphicTextGap(8);
+        badge.activate();
+        activeBadges.add(badge);
     }
 
     private void open(NavigationItem item, Button source) {
@@ -78,7 +97,20 @@ public class MainShellController {
 
     @FXML
     private void onLogout() {
+        releaseResources();
         SessionManager.getInstance().logout();
         Navigator.showLogin();
+    }
+
+    /**
+     * Oturum kapanırken ana ekranın gözlemci aboneliklerini bırakır: rozetler {@link MenuBadge#dispose()}
+     * ile ayrılır; açık sayfa içerik alanından çıkarılır, böylece sahnesi {@code null} olur ve izin
+     * ekranlarının sahne dinleyicisi aboneliği kaldırır. Yeni sahneye geçmek ({@code setScene}) eski
+     * sayfayı sahneden ayırmadığı için bu adım olmadan gözlemciler paylaşılan yayıncıda kalırdı.
+     */
+    public void releaseResources() {
+        activeBadges.forEach(MenuBadge::dispose);
+        activeBadges.clear();
+        contentArea.getChildren().clear();
     }
 }

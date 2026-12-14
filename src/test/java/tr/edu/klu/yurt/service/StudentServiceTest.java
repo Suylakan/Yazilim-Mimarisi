@@ -3,6 +3,7 @@ package tr.edu.klu.yurt.service;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.api.io.TempDir;
 import tr.edu.klu.yurt.config.DemoDataSeeder;
 import tr.edu.klu.yurt.config.TestDatabase;
@@ -11,6 +12,7 @@ import tr.edu.klu.yurt.exception.AccessDeniedException;
 import tr.edu.klu.yurt.exception.ValidationException;
 import tr.edu.klu.yurt.model.LeaveSummary;
 import tr.edu.klu.yurt.model.Room;
+import tr.edu.klu.yurt.model.Student;
 import tr.edu.klu.yurt.model.StudentOverview;
 import tr.edu.klu.yurt.security.PasswordHasher;
 import tr.edu.klu.yurt.service.search.StudentFirstNameSearchStrategy;
@@ -214,6 +216,99 @@ class StudentServiceTest {
         authService.login("ogrenci1", DEMO_STUDENT_PASSWORD);
         assertThrows(AccessDeniedException.class, studentService::listStudents);
         assertThrows(AccessDeniedException.class, () -> studentService.deleteStudent(1L));
+    }
+
+    @Test
+    void updateStudentRejectsConflictsAndKeepsRecordUnchanged() {
+        // PER-2, CLAUDE.md §9: Güncellemede de giriş bilgileri başka bir hesapla çakışamaz.
+        StudentOverview mehmet = findByStudentNo("2024010002");
+        long id = mehmet.student().getId();
+        Student before = mehmet.student();
+
+        // Kullanıcı adı büyük/küçük harf duyarsız benzersizdir.
+        assertValidation("Bu kullanıcı adı zaten kullanılıyor.", () -> studentService.updateStudent(
+                id, "OGRENCI1", "ogrenci2@ornek.edu.tr", "",
+                "Mehmet", "Demir", "0555 000 00 02", "2024010002", "Edirne"));
+        assertValidation("Bu e-posta adresi zaten kayıtlı.", () -> studentService.updateStudent(
+                id, "ogrenci2", "ogrenci1@ornek.edu.tr", "",
+                "Mehmet", "Demir", "0555 000 00 02", "2024010002", "Edirne"));
+        assertValidation("Bu e-posta adresi zaten kayıtlı.", () -> studentService.updateStudent(
+                id, "ogrenci2", "OGRENCI1@ornek.edu.tr", "",
+                "Mehmet", "Demir", "0555 000 00 02", "2024010002", "Edirne"));
+        assertValidation("Bu öğrenci numarası zaten kayıtlı.", () -> studentService.updateStudent(
+                id, "ogrenci2", "ogrenci2@ornek.edu.tr", "",
+                "Mehmet", "Demir", "0555 000 00 02", "2024010001", "Edirne"));
+        // Yeni şifre girildiyse en az 6 karakter olmalı (diğer alanlar değişse bile hiçbiri kaydedilmez).
+        assertValidation("Şifre en az 6 karakter olmalıdır.", () -> studentService.updateStudent(
+                id, "mehmet", "mehmet@ornek.edu.tr", "12345",
+                "Mehmet", "Demir", "0555 999 99 99", "2024010002", "Ankara"));
+        // Olmayan öğrenci.
+        assertValidation("Güncellenecek öğrenci bulunamadı.", () -> studentService.updateStudent(
+                9999L, "hayalet", "hayalet@ornek.edu.tr", "",
+                "Hayalet", "Öğrenci", null, "2024019999", null));
+
+        // Reddedilen güncellemelerden sonra kayıt aynen korunmalı.
+        Student after = studentService.getStudentDetail(id).student();
+        assertEquals(before.getUsername(), after.getUsername());
+        assertEquals(before.getEmail(), after.getEmail());
+        assertEquals(before.getFirstName(), after.getFirstName());
+        assertEquals(before.getLastName(), after.getLastName());
+        assertEquals(before.getPhone(), after.getPhone());
+        assertEquals(before.getStudentNo(), after.getStudentNo());
+        assertEquals(before.getAddress(), after.getAddress());
+        assertEquals("ogrenci2", after.getUsername());
+        assertEquals("Edirne", after.getAddress());
+
+        // Şifre de değişmemiş olmalı: eski şifreyle giriş hâlâ çalışır.
+        session.logout();
+        assertEquals(id, authService.login("ogrenci2", DEMO_STUDENT_PASSWORD).getId());
+    }
+
+    @Test
+    void createStudentNamespaceEdgeCases() {
+        // CLAUDE.md §9: kullanıcı adı / e-posta / öğrenci no ad alanları ayrık kalmalı; her ihlal
+        // DB kısıtına (DataAccessException) düşmeden servis katmanında ValidationException ile yakalanmalı.
+
+        // Kullanıcı adı: en az 3 karakter.
+        assertValidation("Kullanıcı adı en az 3 karakter olmalıdır.", () -> studentService.createStudent(
+                "ab", "ab@ornek.edu.tr", "Sifre123", "Ali", "Can", null, "2024010099", null));
+        // Personel hesabının kullanıcı adı (büyük/küçük harf duyarsız) öğrenciye verilemez.
+        assertValidation("Bu kullanıcı adı zaten kullanılıyor.", () -> studentService.createStudent(
+                "PERSONEL", "yeni@ornek.edu.tr", "Sifre123", "Ali", "Can", null, "2024010099", null));
+        // Yalnızca rakamdan oluşan kullanıcı adı öğrenci no ile karışırdı.
+        assertValidation("Kullanıcı adı bir harf ile başlamalıdır.", () -> studentService.createStudent(
+                "2024010099", "yeni@ornek.edu.tr", "Sifre123", "Ali", "Can", null, "2024010099", null));
+        // '@' içeren kullanıcı adı e-posta ile karışırdı.
+        assertValidation("Kullanıcı adı '@' karakteri içeremez.", () -> studentService.createStudent(
+                "ali@can", "yeni@ornek.edu.tr", "Sifre123", "Ali", "Can", null, "2024010099", null));
+
+        // Personelin e-postası (büyük/küçük harf duyarsız) öğrenciye verilemez.
+        assertValidation("Bu e-posta adresi zaten kayıtlı.", () -> studentService.createStudent(
+                "alican", "PERSONEL@ornek.edu.tr", "Sifre123", "Ali", "Can", null, "2024010099", null));
+        // Biçimce hatalı e-postalar.
+        for (String badEmail : List.of("a@@b.com", "@ornek.edu.tr", "a@ornek", "a@ornek.")) {
+            assertValidation("Geçerli bir e-posta adresi girin.", () -> studentService.createStudent(
+                    "alican", badEmail, "Sifre123", "Ali", "Can", null, "2024010099", null));
+        }
+
+        // Öğrenci numarası boşluk içeremez (yalnızca rakam).
+        assertValidation("Öğrenci numarası yalnızca rakamlardan oluşmalıdır.", () -> studentService.createStudent(
+                "alican", "yeni@ornek.edu.tr", "Sifre123", "Ali", "Can", null, "2024 0100", null));
+
+        // Hiçbir geçersiz kayıt eklenmemiş olmalı.
+        assertEquals(4, studentService.listStudents().size());
+    }
+
+    private StudentOverview findByStudentNo(String studentNo) {
+        return studentService.listStudents().stream()
+                .filter(o -> o.student().getStudentNo().equals(studentNo))
+                .findFirst()
+                .orElseThrow();
+    }
+
+    private static void assertValidation(String expectedMessage, Executable action) {
+        ValidationException e = assertThrows(ValidationException.class, action);
+        assertEquals(expectedMessage, e.getMessage());
     }
 
     private void insertPlacement(long studentId, long roomId, String startDate, String endDate) {

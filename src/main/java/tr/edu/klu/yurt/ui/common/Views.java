@@ -1,6 +1,9 @@
 package tr.edu.klu.yurt.ui.common;
 
 import javafx.scene.Node;
+import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
@@ -14,7 +17,28 @@ public final class Views {
 
     private static final String EMPTY_VALUE = "—";
 
+    /*
+     * Türkçe diyalog düğmeleri. JavaFX'in hazır ButtonType.OK / CANCEL / CLOSE düğmelerinin Türkçe
+     * çevirisi yoktur ("OK", "Cancel", "Close" görünür); tüm diyaloglar bunları kullanmalıdır.
+     */
+    public static final ButtonType YES = new ButtonType("Evet", ButtonBar.ButtonData.OK_DONE);
+    public static final ButtonType OK = new ButtonType("Tamam", ButtonBar.ButtonData.OK_DONE);
+    public static final ButtonType CANCEL = new ButtonType("İptal", ButtonBar.ButtonData.CANCEL_CLOSE);
+    public static final ButtonType CLOSE = new ButtonType("Kapat", ButtonBar.ButtonData.CANCEL_CLOSE);
+
     private Views() {
+    }
+
+    /**
+     * Türkçe "Evet / İptal" düğmeli onay penceresi gösterir.
+     *
+     * @return kullanıcı "Evet"i seçtiyse {@code true}
+     */
+    public static boolean confirm(String title, String header, String message) {
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION, message, YES, CANCEL);
+        alert.setTitle(title);
+        alert.setHeaderText(header);
+        return alert.showAndWait().filter(YES::equals).isPresent();
     }
 
     /** Başlık, alt başlık ve içerikten oluşan standart sayfa. */

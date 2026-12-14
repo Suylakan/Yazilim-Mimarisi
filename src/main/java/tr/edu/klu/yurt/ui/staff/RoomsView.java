@@ -7,14 +7,13 @@ import javafx.event.ActionEvent;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
-import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
-import javafx.scene.control.Spinner;
+import javafx.scene.control.TextFormatter;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
 import javafx.scene.control.TableColumn;
@@ -34,7 +33,6 @@ import tr.edu.klu.yurt.service.search.RoomSearchStrategy;
 import tr.edu.klu.yurt.ui.common.Views;
 
 import java.util.List;
-import java.util.Optional;
 
 /**
  * Personelin bina ve oda CRUD işlemleri ile Strategy tabanlı oda araması yaptığı ekran
@@ -216,7 +214,7 @@ public class RoomsView {
         Dialog<Room> dialog = new Dialog<>();
         dialog.setTitle(existing == null ? "Yeni Oda Ekle" : "Oda Bilgilerini Güncelle");
         ButtonType saveType = new ButtonType("Kaydet", ButtonBar.ButtonData.OK_DONE);
-        dialog.getDialogPane().getButtonTypes().addAll(saveType, ButtonType.CANCEL);
+        dialog.getDialogPane().getButtonTypes().addAll(saveType, Views.CANCEL);
 
         ComboBox<Building> buildingBox = new ComboBox<>(FXCollections.observableArrayList(buildings));
         buildingBox.setMaxWidth(Double.MAX_VALUE);
@@ -235,9 +233,12 @@ public class RoomsView {
         TextField roomNoField = new TextField();
         roomNoField.setPromptText("Ör. 101");
 
-        Spinner<Integer> capacitySpinner = new Spinner<>(1, 20, existing == null ? 2 : existing.getCapacity());
-        capacitySpinner.setEditable(true);
-        capacitySpinner.setMaxWidth(Double.MAX_VALUE);
+        // Spinner yerine yalnızca rakam kabul eden alan: Spinner aralık dışı değeri (ör. 0 veya 30)
+        // sessizce sınıra yuvarladığı için servisin Türkçe doğrulama mesajı hiç görünmüyordu.
+        TextField capacityField = new TextField(String.valueOf(existing == null ? 2 : existing.getCapacity()));
+        capacityField.setPromptText("Ör. 2");
+        capacityField.setTextFormatter(new TextFormatter<String>(change ->
+                change.getControlNewText().matches("\\d{0,4}") ? change : null));
 
         TextField featuresField = new TextField();
         featuresField.setPromptText("Ör. Balkonlu, Çalışma masası");
@@ -258,7 +259,7 @@ public class RoomsView {
         GridPane form = createFormGrid();
         form.addRow(0, new Label("Bina:"), buildingBox);
         form.addRow(1, new Label("Oda No:"), roomNoField);
-        form.addRow(2, new Label("Kapasite:"), capacitySpinner);
+        form.addRow(2, new Label("Kapasite:"), capacityField);
         form.addRow(3, new Label("Özellikler:"), featuresField);
 
         VBox body = new VBox(10, form, dialogError);
@@ -274,7 +275,7 @@ public class RoomsView {
                 if (selectedBuilding == null) {
                     throw new tr.edu.klu.yurt.exception.ValidationException("Lütfen bir bina seçin.");
                 }
-                int capacity = parseSpinnerValue(capacitySpinner);
+                int capacity = parseCapacity(capacityField);
                 if (existing == null) {
                     savedResult[0] = roomService.createRoom(
                             selectedBuilding.getId(), roomNoField.getText(), capacity, featuresField.getText());
@@ -372,7 +373,7 @@ public class RoomsView {
         Dialog<Building> dialog = new Dialog<>();
         dialog.setTitle(existing == null ? "Yeni Bina Ekle" : "Bina Bilgilerini Güncelle");
         ButtonType saveType = new ButtonType("Kaydet", ButtonBar.ButtonData.OK_DONE);
-        dialog.getDialogPane().getButtonTypes().addAll(saveType, ButtonType.CANCEL);
+        dialog.getDialogPane().getButtonTypes().addAll(saveType, Views.CANCEL);
 
         TextField nameField = new TextField(existing == null ? "" : existing.getName());
         nameField.setPromptText("Ör. C Blok");
@@ -447,10 +448,14 @@ public class RoomsView {
         }
     }
 
-    private static int parseSpinnerValue(Spinner<Integer> spinner) {
-        String text = spinner.getEditor().getText();
+    /** Kapasite alanını tam sayıya çevirir; alt sınır (en az 1) kontrolü serviste yapılır. */
+    private static int parseCapacity(TextField field) {
+        String text = field.getText() == null ? "" : field.getText().strip();
+        if (text.isEmpty()) {
+            throw new tr.edu.klu.yurt.exception.ValidationException("Kapasite boş bırakılamaz.");
+        }
         try {
-            return Integer.parseInt(text.strip());
+            return Integer.parseInt(text);
         } catch (NumberFormatException e) {
             throw new tr.edu.klu.yurt.exception.ValidationException("Kapasite geçerli bir tam sayı olmalıdır.");
         }
@@ -480,11 +485,7 @@ public class RoomsView {
     }
 
     private static boolean confirm(String title, String message) {
-        Alert alert = new Alert(Alert.AlertType.CONFIRMATION, message, ButtonType.OK, ButtonType.CANCEL);
-        alert.setTitle(title);
-        alert.setHeaderText(null);
-        Optional<ButtonType> result = alert.showAndWait();
-        return result.isPresent() && result.get() == ButtonType.OK;
+        return Views.confirm(title, null, message);
     }
 
     private void showError(String message) {

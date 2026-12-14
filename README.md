@@ -11,7 +11,7 @@ Kırklareli Üniversitesi Mühendislik Fakültesi, Yazılım Mühendisliği Böl
 Yurt öğrencilerinin profil, oda ve izin işlemlerini; yurt personelinin ise öğrenci, oda,
 yerleştirme ve izin taleplerini yönetebildiği bir Java masaüstü uygulamasıdır.
 
-> **Proje Durumu:** Geliştirme sürüyor. Aşama 1-5 (altyapı, veritabanı, giriş, rol bazlı ana ekranlar, bina/oda ve öğrenci CRUD, Strategy araması, yerleştirme, oda değişikliği, doluluk takibi, izin talepleri, State/Observer desenleri ve izinli öğrenci listesi) tamamlandı. Öğrenci profil/oda ekranları ve UML dokümantasyonu üzerinde çalışılıyor.
+> **Proje Durumu:** Geliştirme sürüyor. Aşama 1-5 (altyapı, veritabanı, giriş, rol bazlı ana ekranlar, bina/oda ve öğrenci CRUD, Strategy araması, yerleştirme, oda değişikliği, doluluk takibi, izin talepleri, State/Observer desenleri ve izinli öğrenci listesi) ve Aşama 7 (test tamamlama ve entegrasyon: 175 otomatik test, şema yükseltme) tamamlandı. Class, ER, veritabanı şeması ve Use-Case diyagramları hazır. Öğrenci profil/oda ekranları (Aşama 6) ve Sequence diyagramı üzerinde çalışılıyor.
 
 ## Ekip Üyeleri (Ekip 15)
 
@@ -57,7 +57,7 @@ Arayüz geliştirme, UML diyagramları ve README dokümantasyonu ekipçe ortak y
 | 4 | Yerleştirme, oda değişikliği, kapasite ve aktif yerleşim kuralları, doluluk | Enes Karaküp | ✅ Tamamlandı |
 | 5 | İzin talepleri (State, Observer), iptal/onay/red ve izinli öğrenci listesi | Muhammed İsmail Darı | ✅ Tamamlandı |
 | 6 | Öğrenci profil ve oda arkadaşı ekranları, yetki sınırları | Muhammed İsmail Darı | ⏳ Devam ediyor |
-| 7 | Eksik testlerin tamamlanması ve son entegrasyon | Harun Berke Öztürk | ⏳ Planlandı |
+| 7 | Eksik testlerin tamamlanması ve son entegrasyon | Harun Berke Öztürk | ✅ Tamamlandı (Aşama 6 birleşince son kontrol) |
 | 8 | UML diyagramları, tasarım deseni dokümanı, README, sunum hazırlığı | Tüm ekip | ⏳ Devam ediyor |
 
 ## Kullanılan teknolojiler
@@ -82,15 +82,15 @@ Uygulama katmanlı mimariyle geliştirilmektedir:
 | Template Method | ✅ Uygulandı | `AbstractDao` |
 | Strategy | ✅ Uygulandı | `StudentSearchStrategy`, `RoomSearchStrategy` |
 | State | ✅ Uygulandı | `LeaveRequest`, `LeaveRequestState` (`PendingState`, `ApprovedState`, `RejectedState`, `CancelledState`) |
-| Observer | ✅ Uygulandı | `LeaveRequestObserver`, `LeaveRequestEventPublisher`, `LeaveRequestEvent` ve izin ekranları |
+| Observer | ✅ Uygulandı | `LeaveRequestObserver`, `LeaveRequestEventPublisher`, `LeaveRequestEvent`; gözlemciler: menüdeki bekleyen talep sayacı (`LeaveCountBadge`) ve izin ekranları |
 
-Her desenin amacı, kullanıldığı sınıflar ve çözdüğü problem Aşama 8'de ayrı bir dokümanda detaylandırılacaktır.
+Desenlerin hangi sınıflarla uygulandığı [Class Diyagramı](docs/uml/class-diagram.md) dokümanında desen desen gösterilir. Her desenin amacı ve çözdüğü problem Aşama 8'de ayrı bir dokümanda detaylandırılacaktır.
 
 ## UML diyagramları ve veritabanı şeması
 
 | Diyagram | Durum | Sorumlu | Dosya |
 |---|---|---|---|
-| Class Diyagramı | ⏳ Devam ediyor | Harun Berke Öztürk | — |
+| Class Diyagramı | ✅ Hazır | Harun Berke Öztürk | [class-diagram.md](docs/uml/class-diagram.md) (GitHub'da çizilmiş olarak görünür) |
 | ER Diyagramı (Kavramsal) | ✅ Hazır | Enes Karaküp | [er-diagram.png](docs/uml/er-diagram.png) |
 | Veritabanı Şeması (İlişkisel) | ✅ Hazır | Enes Karaküp | [database-schema.png](docs/uml/database-schema.png) |
 | Use-Case Diyagramı | ✅ Hazır | Enes Karaküp | [use-case.png](docs/uml/use-case.png) |
@@ -131,9 +131,24 @@ mvn test            # testleri çalıştırır
 
 - **IDE'den çalıştırma:** `tr.edu.klu.yurt.Launcher` sınıfını çalıştırın (`App` değil).
 - **Veritabanı:** İlk açılışta `~/.yurt-yonetim/yurt.db` dosyası otomatik oluşturulur; şema
-  (`src/main/resources/db/schema.sql`) ve örnek veriler yüklenir. Sıfırlamak için bu dosyayı
-  silip uygulamayı yeniden açın. Konum `src/main/resources/app.properties` içindeki `db.path`
-  ayarıyla değiştirilebilir.
+  (`src/main/resources/db/schema.sql`) ve örnek veriler yüklenir. Önceki bir sürümle oluşturulmuş
+  veritabanı açılışta otomatik yükseltilir (`src/main/resources/db/migrations/`); kayıtlar korunur.
+  Sıfırlamak için bu dosyayı silip uygulamayı yeniden açın. Konum
+  `src/main/resources/app.properties` içindeki `db.path` ayarıyla değiştirilebilir.
+
+### Testler
+
+`mvn test` 175 otomatik testi çalıştırır. Testler gerçek veritabanına dokunmaz; her test geçici
+bir SQLite dosyası kullanır. Kapsanan başlıca konular:
+
+- Tüm iş kuralları: oda kapasitesi, tek aktif yerleşim, oda değişikliğinin atomik olması (hata
+  olursa geri alınması), izin tarih kuralları, çakışan izin, sonuçlanmış talebin değiştirilememesi
+- Rol bazlı yetki: her servis metodunun yanlış rolü ve oturumsuz kullanıcıyı reddetmesi
+- Veritabanı kısıtları ve eski şemadan yükseltme
+- Tasarım desenleri: State geçişleri, Observer bildirimleri ve abonelik yaşam döngüsü,
+  Abstract Factory ürün aileleri, Factory
+- Arayüz duman testi: giriş ekranı ve iki rolün tüm menü ekranları hatasız açılıyor (ekransız
+  ortamda atlanır)
 
 ### Demo hesaplar
 

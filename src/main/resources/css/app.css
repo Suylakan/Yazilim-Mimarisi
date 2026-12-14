@@ -125,6 +125,16 @@
     -fx-font-weight: bold;
 }
 
+/* Menü düğmesindeki sayaç rozeti (ör. bekleyen izin talebi sayısı) */
+.nav-badge {
+    -fx-background-color: #b26a00;
+    -fx-background-radius: 10;
+    -fx-text-fill: white;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-padding: 1 7;
+}
+
 .content-area {
     -fx-padding: 24 28;
 }

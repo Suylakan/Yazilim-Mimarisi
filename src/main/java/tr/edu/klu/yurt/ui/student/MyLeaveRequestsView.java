@@ -6,9 +6,7 @@ import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
-import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
-import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
@@ -129,12 +127,9 @@ public class MyLeaveRequestsView implements LeaveRequestObserver {
         if (event.request().getStudentId() != currentId) {
             return;
         }
-        Platform.runLater(() -> {
-            refreshData();
-            showInfo(event.type().getDescription() + " ("
-                    + event.request().getStartDate().format(DATE_FORMAT) + " – "
-                    + event.request().getEndDate().format(DATE_FORMAT) + ").");
-        });
+        // Yalnızca tablo ve sayaçlar yenilenir; işlemi yapan düğmenin gösterdiği ayrıntılı mesaj
+        // (ör. "Personel onayı bekleniyor.") ezilmez.
+        Platform.runLater(this::refreshData);
     }
 
     // ------------------------------------------------------------------
@@ -294,7 +289,8 @@ public class MyLeaveRequestsView implements LeaveRequestObserver {
             LeaveRequest created = leaveRequestService.createRequest(
                     startDatePicker.getValue(), endDatePicker.getValue(), reasonArea.getText());
             reasonArea.clear();
-            refreshData();
+            // Tablo burada ayrıca yenilenmez: servisin yayınladığı CREATED olayı bu ekranı ve menüdeki
+            // "İzin Taleplerim" sayacını birlikte günceller (Observer).
             showInfo("İzin talebiniz oluşturuldu ("
                     + created.getStartDate().format(DATE_FORMAT) + " – "
                     + created.getEndDate().format(DATE_FORMAT) + "). Personel onayı bekleniyor.");
@@ -314,18 +310,18 @@ public class MyLeaveRequestsView implements LeaveRequestObserver {
             return;
         }
 
-        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
-        confirm.setTitle("İzin Talebini İptal Et");
-        confirm.setHeaderText(selected.getStartDate().format(DATE_FORMAT) + " – "
-                + selected.getEndDate().format(DATE_FORMAT) + " tarihli izin talebi iptal edilecek.");
-        confirm.setContentText("İptal edilen talep geçmişinizde \"İptal Edildi\" olarak görünür. Devam edilsin mi?");
-        if (confirm.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) {
+        boolean confirmed = Views.confirm(
+                "İzin Talebini İptal Et",
+                selected.getStartDate().format(DATE_FORMAT) + " – "
+                        + selected.getEndDate().format(DATE_FORMAT) + " tarihli izin talebi iptal edilecek.",
+                "İptal edilen talep geçmişinizde \"İptal Edildi\" olarak görünür. Devam edilsin mi?");
+        if (!confirmed) {
             return;
         }
 
         try {
             leaveRequestService.cancelMyRequest(selected.getId());
-            refreshData();
+            // Tablo, servisin yayınladığı CANCELLED olayıyla yenilenir (Observer).
             showInfo("İzin talebiniz iptal edildi.");
         } catch (AppException e) {
             showError(e.getMessage());

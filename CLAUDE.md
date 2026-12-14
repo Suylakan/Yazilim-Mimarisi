@@ -32,7 +32,7 @@ yerleştirme ve izin taleplerini yönetebildiği bir **Java** uygulaması.
 | Veritabanı | **SQLite 3.47.1.0** (`org.xerial:sqlite-jdbc`), saf JDBC | Kurulum gerektirmez; ilişkisel, FK + CHECK destekli. FK denetimi `DatabaseManager.connectionProperties()` ile her bağlantıda açılır |
 | Şifre | PBKDF2WithHmacSHA256 (JDK yerleşik) + tuz | Düz metin şifre **asla** saklanmaz |
 | Test | JUnit 5 | İş kuralları ve State geçişleri için |
-| Diyagram | PlantUML kaynakları `docs/uml/*.puml` | Görseller `docs/uml/*.png` |
+| Diyagram | Class diyagramı: Mermaid, `docs/uml/class-diagram.md` (GitHub çizer, ek araç gerekmez). ER / şema / Use-Case: `docs/uml/*.png` | Mermaid sözdizimi Mermaid 10 ve 11 ile doğrulandı |
 
 Mimari: **katmanlı** — `ui (JavaFX controller) → service (iş kuralları) → dao (JDBC) → SQLite`.
 Controller'lar doğrudan SQL çalıştırmaz; iş kuralları service katmanındadır, mümkün olanlar
@@ -45,7 +45,7 @@ Durum işaretleri: `[ ]` yapılmadı, `[~]` kısmen, `[x]` tamam.
 ### Ortak (tüm projeler — yönerge 5.1)
 - [x] ORT-1 CRUD işlemleri
 - [x] ORT-2 Grafik kullanıcı arayüzü (konsol yok) — giriş, rol bazlı ana ekran, personel yönetim ekranları ve izin ekranları
-- [~] ORT-3 Kullanıcı rolleri + rol bazlı yetkilendirme; ekranlar/işlemler role göre sınırlı — menüler Abstract Factory ile role özel; servislerde `SessionManager.requireRole` aktif; öğrenci profil/oda sınırları Faz 6'da tamamlanacak
+- [~] ORT-3 Kullanıcı rolleri + rol bazlı yetkilendirme; ekranlar/işlemler role göre sınırlı — menüler Abstract Factory ile role özel; her servis metodunda `SessionManager.requireRole` aktif ve `ServiceAuthorizationTest` ile tek tek test ediliyor; öğrenci profil/oda sınırları Faz 6'da tamamlanacak
 - [x] ORT-4 İlişkisel veritabanında kalıcı veri (uygulama kapanıp açılınca veri korunur)
 - [x] ORT-5 İş kuralları: geçersiz/çelişkili kayıt engellenir (kapasite, tek aktif yerleşim, tarih aralığı, çakışan izin, nihai durum koruması)
 - [x] ORT-6 Uygun hata, doğrulama ve bilgilendirme mesajları — tüm ekran ve servis hataları anlaşılır Türkçe
@@ -109,7 +109,7 @@ Durum işaretleri: `[ ]` yapılmadı, `[~]` kısmen, `[x]` tamam.
 |---|---|---|---|
 | Singleton | Evet | ✅ `config/DatabaseManager` (DB yolu, bağlantı ayarları, tek seferlik şema kurulumu). ✅ `session/SessionManager` (oturumdaki kullanıcı, `requireUser` / `requireRole`) | Birden fazla bağlantı/oturum nesnesi tutarsızlığı, şemanın tekrar kurulması, FK denetiminin unutulması, ekranların farklı oturum bilgisi tutması |
 | Factory / Abstract Factory | Evet | ✅ Factory: `factory/UserFactory.create(UserData)` — role göre `Student` / `Staff` (EnumMap kaydı, if/switch yok; çağıran `UserDao.mapRow`). ✅ Abstract Factory: `ui/factory/RoleViewFactory` → somut fabrikalar `StudentViewFactory`, `StaffViewFactory`; soyut ürünler `HomePage`, `RoleMenu`; somut ürünler `ui/student/StudentHomePage`, `StudentMenu`, `ui/staff/StaffHomePage`, `StaffMenu`; istemci `MainShellController`; seçim `RoleViewFactories` | Rol → sınıf ve rol → ekran kararının her yere `if (rol == ...)` olarak dağılması; öğrenci/personel ekranlarının karışması |
-| Observer | Evet | ✅ `event/LeaveRequestObserver`, `LeaveRequestEvent`, `LeaveRequestEventPublisher` (Subject). Somut gözlemciler: `ui/student/MyLeaveRequestsView`, `ui/staff/LeaveRequestsView` (bekleyen talep sayacı + tablolar), `ui/staff/OnLeaveStudentsView`. Olaylar yalnızca transaction commit sonrası yayınlanır | Ekranların birbirini doğrudan çağırması (sıkı bağlılık) ve `service → ui` ters bağımlılığı |
+| Observer | Evet | ✅ `event/LeaveRequestObserver`, `LeaveRequestEvent`, `LeaveRequestEventPublisher` (Subject). Somut gözlemciler: **`ui/common/LeaveCountBadge`** (menüdeki "İzin Talepleri" / "İzin Taleplerim" bekleyen talep sayacı; oturum boyunca yaşar, ekranlardan bağımsızdır — `MenuBadge` arayüzüyle `NavigationItem`'a takılır, `MainShellController` `activate()`/`dispose()` eder), `ui/student/MyLeaveRequestsView`, `ui/staff/LeaveRequestsView`, `ui/staff/OnLeaveStudentsView`. Olaylar yalnızca transaction commit sonrası yayınlanır; ekranlar kendi işlemlerinden sonra tabloyu doğrudan değil olayla yeniler. Çıkışta `MainShellController.releaseResources()` tüm abonelikleri bırakır | Ekranların/sayaçların birbirini doğrudan çağırması (sıkı bağlılık) ve `service → ui` ters bağımlılığı |
 | State | Evet | ✅ `model/LeaveRequest` (context) içinde `model/state/LeaveRequestState` (abstract) → `PendingState`, `ApprovedState`, `RejectedState`, `CancelledState`. `approve()/reject()/cancel()` geçişleri state nesnelerinde; `LeaveStatus` enum'u `if/switch` olmadan state üretir; nihai talebe tekrar işlem yapılamaz | Durum kontrolünün `switch` ile her metoda dağılması |
 | **Ek 1** Strategy | Ekip seçimi | ✅ `service/search/SearchStrategy`, `StudentSearchStrategy` (ad, soyad, öğrenci no, oda no) ve `RoomSearchStrategy` (oda no, bina) | Arama kriterlerinin tek metotta `if-else` yığını olması |
 | **Ek 2** Template Method | Ekip seçimi | ✅ `dao/AbstractDao<T>`: `final` şablon metotlar (`findById`, `findAll`, `deleteById`, `count`, `query`) iskeleti sabitler; alt sınıf `tableName`, `selectSql`, `mapRow` adımlarını + `idColumn`/`selectIdColumn`/`orderByClause` kancalarını doldurur. Somut: `UserDao`, `BuildingDao`, `RoomDao`, `StudentDao`, `PlacementDao`, `LeaveRequestDao` | Her DAO'da tekrar eden JDBC kodu; kaynak kapatma / hata sarmanın unutulması |
@@ -147,10 +147,16 @@ Gerçek şema: `src/main/resources/db/schema.sql` (yukarıdaki taslak burada uyg
 `db/seed.sql`. Demo kullanıcılar şifre hash'i gerektirdiği için `config/DemoDataSeeder` ile
 `users` tablosu boşken (ilk açılış) Java'dan eklenir — hesaplar §12'de.
 
-**Şema kurulumu:** `SchemaInitializer`, `PRAGMA user_version` 0 ise `schema.sql` + `seed.sql`'i tek
-transaction'da çalıştırır ve sürümü `SCHEMA_VERSION`'a çeker. SQL dosyalarında yorumlar satır başında
-`--` ile yazılır ve `;` içermez (betik `;` ile bölünüyor). **Şema değişirse:** `SCHEMA_VERSION`
-artırılır ve geliştirme DB'si (`~/.yurt-yonetim/yurt.db`) silinip yeniden oluşturulur.
+**Şema kurulumu ve yükseltme:** `SchemaInitializer` `PRAGMA user_version` değerine bakar. Değer
+0 ise (yeni DB) `schema.sql` + `seed.sql`'i tek transaction'da çalıştırır. 1 … `SCHEMA_VERSION`−1
+ise yalnızca eksik göç betiklerini (`db/migrations/V<n>__*.sql`) sırayla çalıştırır; örnek veri
+tekrar eklenmez, kayıtlar korunur. Sonunda sürüm `SCHEMA_VERSION`'a çekilir. SQL dosyalarında yorumlar
+satır başında `--` ile yazılır ve `;` içermez (betik `;` ile bölünüyor).
+**Şema değişirse:** (1) `schema.sql` güncellenir (yeni kurulum), (2) `SCHEMA_VERSION` artırılır,
+(3) eski sürümden yeni sürüme geçiren `db/migrations/V<yeni>__açıklama.sql` yazılır ve
+`SchemaInitializer.MIGRATIONS`'a eklenir, (4) `SchemaMigrationTest`'e yükseltme testi eklenir.
+SQLite CHECK kısıtını `ALTER TABLE` ile değiştiremez; tablo yeniden kurulup veriler kopyalanır
+(örnek: `V2__leave_requests_cancelled.sql`). Mevcut: v1 → v2 (izin durumlarına `CANCELLED`).
 
 ## 8. Klasör/paket yapısı (✅ = mevcut)
 
@@ -175,17 +181,18 @@ src/main/java/tr/edu/klu/yurt/
     ui/                       ✅ Navigator (ekran geçişi)
     ui/login/, ui/shell/      ✅ LoginController, MainShellController
     ui/factory/               ✅ RoleViewFactory (Abstract Factory) + HomePage, RoleMenu, NavigationItem,
-                                 StudentViewFactory, StaffViewFactory, RoleViewFactories
+                                 MenuBadge, StudentViewFactory, StaffViewFactory, RoleViewFactories
     ui/student/, ui/staff/    ✅ HomePage/Menu + StudentsView, RoomsView, PlacementsView, LeaveRequestsView,
                                  OnLeaveStudentsView, MyLeaveRequestsView (Faz 6: Profilim, Odam)
-    ui/common/                ✅ Views (sayfa, bilgi kartı, yer tutucu yardımcıları)
+    ui/common/                ✅ Views (sayfa, bilgi kartı, yer tutucu, Türkçe diyalog düğmeleri, confirm),
+                                 LeaveCountBadge (Observer: menü sayacı)
 src/main/resources/
-    fxml/ (login, main-shell)  css/app.css  db/schema.sql (v2)  db/seed.sql  app.properties
-src/test/java/...             ✅ JUnit 5 (77 test; UiSmokeTest JavaFX'i başlatır, ekran yoksa atlanır)
-docs/uml/                     Faz 8: use-case, ER, class, sequence (.puml + .png)
+    fxml/ (login, main-shell)  css/app.css  db/schema.sql (v2)  db/seed.sql  db/migrations/  app.properties
+src/test/java/...             ✅ JUnit 5 (175 test; UiSmokeTest JavaFX'i başlatır, ekran yoksa atlanır)
+docs/uml/                     ✅ class-diagram.md (Mermaid), er-diagram.png, database-schema.png, use-case.png
+                                 | Faz 8: sequence
 docs/design-patterns.md       Faz 8
-README.md                     ✅ ilk sürüm (ekip, görev dağılımı, yol haritası, çalıştırma, demo hesaplar);
-                                 Faz 8'de mimari + diyagramlar + desen açıklamalarıyla tamamlanacak
+README.md                     ✅ ekip, görev dağılımı, yol haritası, desenler, UML, çalıştırma, testler, demo hesaplar
 ```
 
 **Yeni ekran ekleme:** İlgili rolün `StudentMenu` / `StaffMenu` sınıfındaki yer tutucu
@@ -206,7 +213,18 @@ README.md                     ✅ ilk sürüm (ekip, görev dağılımı, yol ha
   OneDrive içinde; senkronizasyon SQLite dosyasını kilitleyebilir). Yol `app.properties`
   (`db.path`) veya `-Dyurt.db.path=...` ile değiştirilebilir.
 - Testler gerçek DB dosyasına dokunmaz: şema testi `jdbc:sqlite::memory:`, DAO/servis testleri
-  `@TempDir` içinde `TestDatabase` (src/test/.../config) kullanır.
+  `@TempDir` içinde `TestDatabase` (src/test/.../config) kullanır. Varsayılan servisleri kullanan
+  `UiSmokeTest`, `DatabaseManager` tekil örneğini `yurt.db.path` sistem özelliğiyle geçici dosyaya
+  yönlendirir; başka bir test singleton'ı önceden gerçek yolla oluşturduysa kendini atlar.
+- "Bugün"e bağlı kurallar (izin başlangıcı, çıkış / oda değişikliği tarihi) servise enjekte edilen
+  `Clock` ile çalışır; testler sabit saat (`Clock.fixed`) kullanır. Yerleşim kuralı: çıkış ve oda
+  değişikliği tarihi bugünden ileri olamaz (aktif yerleşim = `end_date IS NULL`; ileri tarihli bitiş
+  yatağı hemen boşaltıp kapasite kuralını delerdi).
+- Diyaloglarda JavaFX'in hazır `ButtonType.OK/CANCEL/CLOSE` düğmeleri kullanılmaz (Türkçe çevirileri
+  yok, "OK/Cancel" görünür): `Views.YES`, `Views.CANCEL`, `Views.CLOSE`, `Views.OK` ve onay için
+  `Views.confirm(başlık, üst metin, mesaj)` kullanılır.
+- Her yeni servis metodu `SessionManager.requireRole(...)` ile başlar ve `ServiceAuthorizationTest`
+  matrisine eklenir (test, matrisin tüm public metotları kapsadığını da denetler).
 - DAO'lar somut `DatabaseManager`'a değil `ConnectionProvider`'a bağımlıdır. Birden fazla tabloya
   yazan işlemler `connections.inTransaction(conn -> ...)` içinde, DAO'nun `Connection` alan
   metotlarıyla yapılır. DAO'lar `SQLException` yerine `DataAccessException` (unchecked) fırlatır.
@@ -233,8 +251,8 @@ README.md                     ✅ ilk sürüm (ekip, görev dağılımı, yol ha
 | 4 | Yerleştirme ve oda değişikliği; kapasite + tek aktif yerleşim kuralları; doluluk görünümü | Enes Karaküp | ✅ PR #2 (`bed69d6`) |
 | 5 | İzin talepleri: State + Observer; öğrenci talep/iptal ekranı, personel onay/red, tarih aralığında izinliler; şema v2 (`CANCELLED`); 22 yeni test (toplam 77) | Muhammed İsmail Darı | ✅ `asama_5_izin_talepleri` |
 | 6 | Öğrenci profil/oda arkadaşı ekranları, yetki sınırları, mesajlar, arayüz cilası | Muhammed İsmail Darı | ⏳ (oda arkadaşı ekranı Faz 4'ten sonra) |
-| 7 | Testler: herkes kendi fazının testlerini o fazda yazar; Faz 7'de eksik iş kuralı / state testleri tamamlanır, tüm paket yeşil, son entegrasyon | Suylakan (koordinasyon) | ⏳ |
-| 8 | UML + doküman: Class diagram + README (Suylakan), ER + Use-Case (Enes), Sequence + `docs/design-patterns.md` (Muhammed); sunum provası | Üçü | ⏳ |
+| 7 | Testler: herkes kendi fazının testlerini o fazda yazar; Faz 7'de eksik iş kuralı / state testleri tamamlanır, tüm paket yeşil, son entegrasyon | Suylakan (koordinasyon) | ✅ dal `asama-7-8-test-class-diagram`: bağımsız denetim (24 doğrulanmış bulgu) → 98 yeni test (77 → 175; yetki matrisi, rollback, sınır tarihleri, Türkçe sıralama, DB kısıtları, Observer yaşam döngüsü); entegrasyon düzeltmeleri: şema v1→v2 göçü, Observer menü sayacı (`LeaveCountBadge`), çıkışta gözlemci sızıntısı, ileri tarihli çıkışla kapasite aşımı, Türkçe diyalog düğmeleri, kapasite alanı, izin ekranında görünmeyen talebe karar, `LeaveSummary` switch'i, UiSmokeTest'in gerçek DB'ye dokunması. Faz 6 birleşince son kontrol |
+| 8 | UML + doküman: Class diagram + README (Suylakan), ER + Use-Case (Enes), Sequence + `docs/design-patterns.md` (Muhammed); sunum provası | Üçü | 🔄 Class ✅ (`docs/uml/class-diagram.md`), ER + şema + Use-Case ✅, README güncel; Sequence + desen dokümanı bekliyor |
 
 Sequence diagram adayı: **Personelin izin talebini onaylaması**
 (Controller → LeaveRequestService → LeaveRequest/State → LeaveRequestDao → Observer'lar).

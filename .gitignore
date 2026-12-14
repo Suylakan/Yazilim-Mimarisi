@@ -24,3 +24,6 @@ desktop.ini
 
 # Claude Code yerel ayarları
 .claude/settings.local.json
+
+# Claude Code yardımcı çalışma kopyaları
+.claude/worktrees/

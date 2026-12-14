@@ -3,12 +3,18 @@ package tr.edu.klu.yurt.service;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.api.io.TempDir;
 import tr.edu.klu.yurt.config.DemoDataSeeder;
 import tr.edu.klu.yurt.config.TestDatabase;
+import tr.edu.klu.yurt.dao.PlacementDao;
+import tr.edu.klu.yurt.dao.RoomDao;
+import tr.edu.klu.yurt.dao.StudentDao;
 import tr.edu.klu.yurt.dao.UserDao;
 import tr.edu.klu.yurt.exception.AccessDeniedException;
+import tr.edu.klu.yurt.exception.DataAccessException;
 import tr.edu.klu.yurt.exception.ValidationException;
+import tr.edu.klu.yurt.model.Building;
 import tr.edu.klu.yurt.model.OccupancySummary;
 import tr.edu.klu.yurt.model.Placement;
 import tr.edu.klu.yurt.model.Room;
@@ -17,7 +23,11 @@ import tr.edu.klu.yurt.security.PasswordHasher;
 import tr.edu.klu.yurt.session.SessionManager;
 
 import java.nio.file.Path;
+import java.sql.Connection;
+import java.sql.SQLException;
+import java.time.Clock;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -30,6 +40,11 @@ import static tr.edu.klu.yurt.config.DemoDataSeeder.DEMO_STAFF_PASSWORD;
 import static tr.edu.klu.yurt.config.DemoDataSeeder.DEMO_STUDENT_PASSWORD;
 
 class PlacementServiceTest {
+
+    /** Testlerin bugünü: gerçek tarihten bağımsız, deterministik. */
+    private static final LocalDate TODAY = LocalDate.of(2026, 12, 13);
+    private static final ZoneId ZONE = ZoneId.of("Europe/Istanbul");
+    private static final Clock FIXED_CLOCK = Clock.fixed(TODAY.atTime(10, 0).atZone(ZONE).toInstant(), ZONE);
 
     @TempDir
     Path tempDir;
@@ -46,7 +61,7 @@ class PlacementServiceTest {
         new DemoDataSeeder(database).seedIfEmpty();
         authService = new AuthService(new UserDao(database), new PasswordHasher(), session);
         studentService = new StudentService(database, session);
-        placementService = new PlacementService(database, session);
+        placementService = new PlacementService(database, session, FIXED_CLOCK);
         authService.login("personel", DEMO_STAFF_PASSWORD);
     }
 
@@ -194,6 +209,118 @@ class PlacementServiceTest {
         authService.login("ogrenci1", DEMO_STUDENT_PASSWORD);
         assertThrows(AccessDeniedException.class, placementService::listActivePlacements);
         assertThrows(AccessDeniedException.class, placementService::getOccupancySummary);
+    }
+
+    @Test
+    void futureExitOrTransferDateIsRejectedSoCapacityCannotBeBypassed() {
+        Room doubleRoom = findRoom("A Blok", "101"); // kapasite 2
+        Room otherRoom = findRoom("A Blok", "102");
+        List<StudentOverview> students = studentService.listStudents();
+        long s1 = students.get(0).student().getId();
+        long s2 = students.get(1).student().getId();
+        long s3 = students.get(2).student().getId();
+        placementService.assignStudentToRoom(s1, doubleRoom.getId(), LocalDate.of(2026, 12, 1));
+        placementService.assignStudentToRoom(s2, doubleRoom.getId(), LocalDate.of(2026, 12, 1));
+
+        // İleri tarihli çıkış/oda değişikliği yatağı bugünden boşaltırdı (PRJ-2 B.8 / SYS-4).
+        ValidationException exit = assertThrows(ValidationException.class,
+                () -> placementService.endActivePlacement(s1, TODAY.plusDays(30)));
+        assertTrue(exit.getMessage().contains("bugünden sonraki"));
+        assertThrows(ValidationException.class,
+                () -> placementService.transferStudent(s1, otherRoom.getId(), TODAY.plusDays(1)));
+
+        // Oda hâlâ 2/2 dolu: üçüncü öğrenci yerleştirilemez.
+        assertEquals(2, placementService.listActivePlacementsByRoom(doubleRoom.getId()).size());
+        ValidationException full = assertThrows(ValidationException.class,
+                () -> placementService.assignStudentToRoom(s3, doubleRoom.getId(), TODAY));
+        assertTrue(full.getMessage().contains("kapasitesi dolu"));
+
+        // Bugün kaydedilen çıkış geçerlidir ve yatağı boşaltır.
+        Placement ended = placementService.endActivePlacement(s1, TODAY);
+        assertEquals(TODAY, ended.getEndDate());
+        assertTrue(placementService.assignStudentToRoom(s3, doubleRoom.getId(), TODAY).isActive());
+    }
+
+    @Test
+    void transferIsRolledBackWhenSecondStepFails() {
+        Room source = findRoom("A Blok", "101");
+        Room target = findRoom("B Blok", "101");
+        long s1 = studentService.listStudents().get(0).student().getId();
+        placementService.assignStudentToRoom(s1, source.getId(), LocalDate.of(2026, 9, 1));
+
+        // Yeni yerleşim kaydı eklenirken hata veren DAO: eski yerleşimin kapatılması da geri alınmalı (SYS-6).
+        PlacementDao failingDao = new PlacementDao(database) {
+            @Override
+            public long insert(Connection connection, Placement placement) {
+                throw new DataAccessException("Test: ekleme başarısız", new SQLException("boom"));
+            }
+        };
+        PlacementService failing = new PlacementService(database, failingDao, new RoomDao(database),
+                new StudentDao(database), session, FIXED_CLOCK);
+
+        assertThrows(DataAccessException.class,
+                () -> failing.transferStudent(s1, target.getId(), LocalDate.of(2026, 10, 1)));
+
+        List<Placement> history = placementService.listPlacementsByStudent(s1);
+        assertEquals(1, history.size());
+        assertNull(history.get(0).getEndDate(), "eski yerleşim açık kalmalı");
+        assertEquals(source.getId(), history.get(0).getRoomId());
+        assertEquals(1, placementService.listActivePlacementsByRoom(source.getId()).size());
+        assertEquals(0, placementService.listActivePlacementsByRoom(target.getId()).size());
+    }
+
+    @Test
+    void placementOperationsRejectInvalidInputWithTurkishMessages() {
+        Room room101 = findRoom("A Blok", "101");
+        Room room102 = findRoom("A Blok", "102");
+        long sid = studentService.listStudents().get(0).student().getId();
+        LocalDate day = LocalDate.of(2026, 9, 1);
+
+        assertMessage("Seçilen öğrenci bulunamadı.", () -> placementService.assignStudentToRoom(9999, room101.getId(), day));
+        assertMessage("Seçilen oda bulunamadı.", () -> placementService.assignStudentToRoom(sid, 9999, day));
+        assertMessage("Yerleştirme başlangıç tarihi boş bırakılamaz.",
+                () -> placementService.assignStudentToRoom(sid, room101.getId(), null));
+        ValidationException noActive = assertThrows(ValidationException.class,
+                () -> placementService.transferStudent(sid, room102.getId(), day));
+        assertTrue(noActive.getMessage().contains("aktif bir oda yerleşimi bulunmuyor"));
+        assertThrows(ValidationException.class, () -> placementService.endActivePlacement(sid, day));
+        assertMessage("Çıkış tarihi boş bırakılamaz.", () -> placementService.endActivePlacement(sid, null));
+
+        placementService.assignStudentToRoom(sid, room101.getId(), day);
+        assertMessage("Hedef oda bulunamadı.", () -> placementService.transferStudent(sid, 9999, day.plusDays(5)));
+        assertMessage("Oda değişikliği tarihi boş bırakılamaz.",
+                () -> placementService.transferStudent(sid, room102.getId(), null));
+
+        // 01–20 Eylül konaklamasından ÖNCE başlayan açık uçlu yerleşim de çakışır (PRJ-2 B.9).
+        placementService.endActivePlacement(sid, LocalDate.of(2026, 9, 20));
+        int before = placementService.listAllPlacements().size();
+        assertThrows(ValidationException.class,
+                () -> placementService.assignStudentToRoom(sid, room102.getId(), LocalDate.of(2026, 8, 1)));
+        assertEquals(before, placementService.listAllPlacements().size());
+    }
+
+    @Test
+    void activePlacementsAreSortedWithTurkishCollation() {
+        RoomService roomService = new RoomService(database, session);
+        List<StudentOverview> students = studentService.listStudents();
+        String[] buildings = {"D Blok", "Ç Blok", "C Blok"};
+        for (int i = 0; i < buildings.length; i++) {
+            Building building = roomService.createBuilding(buildings[i], null);
+            Room room = roomService.createRoom(building.getId(), "101", 1, null);
+            placementService.assignStudentToRoom(students.get(i).student().getId(), room.getId(),
+                    LocalDate.of(2026, 9, 1));
+        }
+
+        // İkili (binary) sıralama Ç'yi D'den sonraya koyardı.
+        List<String> order = placementService.listActivePlacements().stream()
+                .map(Placement::getBuildingName)
+                .toList();
+        assertEquals(List.of("C Blok", "Ç Blok", "D Blok"), order);
+    }
+
+    private static void assertMessage(String expected, Executable call) {
+        ValidationException ex = assertThrows(ValidationException.class, call);
+        assertEquals(expected, ex.getMessage());
     }
 
     private Room findRoom(String buildingName, String roomNo) {

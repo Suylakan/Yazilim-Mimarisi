@@ -299,7 +299,7 @@ public class PlacementsView {
         Dialog<Placement> dialog = new Dialog<>();
         dialog.setTitle("Öğrenciyi Odaya Yerleştir");
         ButtonType saveType = new ButtonType("Yerleştir", ButtonBar.ButtonData.OK_DONE);
-        dialog.getDialogPane().getButtonTypes().addAll(saveType, ButtonType.CANCEL);
+        dialog.getDialogPane().getButtonTypes().addAll(saveType, Views.CANCEL);
 
         ComboBox<StudentOverview> studentBox = new ComboBox<>(FXCollections.observableArrayList(students));
         studentBox.setMaxWidth(Double.MAX_VALUE);
@@ -385,7 +385,7 @@ public class PlacementsView {
         Dialog<Placement> dialog = new Dialog<>();
         dialog.setTitle("Oda Değişikliği");
         ButtonType saveType = new ButtonType("Odayı Değiştir", ButtonBar.ButtonData.OK_DONE);
-        dialog.getDialogPane().getButtonTypes().addAll(saveType, ButtonType.CANCEL);
+        dialog.getDialogPane().getButtonTypes().addAll(saveType, Views.CANCEL);
 
         Label studentLabel = new Label(selected.getStudentFullName() + " (" + selected.getStudentNo() + ")");
         Label currentRoomLabel = new Label(selected.getRoomLabel());
@@ -451,7 +451,7 @@ public class PlacementsView {
         Dialog<Placement> dialog = new Dialog<>();
         dialog.setTitle("Yerleşimi Sonlandır (Odadan Çıkar)");
         ButtonType saveType = new ButtonType("Sonlandır", ButtonBar.ButtonData.OK_DONE);
-        dialog.getDialogPane().getButtonTypes().addAll(saveType, ButtonType.CANCEL);
+        dialog.getDialogPane().getButtonTypes().addAll(saveType, Views.CANCEL);
 
         DatePicker endDatePicker = new DatePicker(LocalDate.now());
         endDatePicker.setMaxWidth(Double.MAX_VALUE);

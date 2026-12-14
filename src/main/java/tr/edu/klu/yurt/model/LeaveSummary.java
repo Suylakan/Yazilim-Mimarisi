@@ -7,7 +7,7 @@ import java.util.Objects;
  * Personelin öğrenci detay ekranında izin geçmişini salt okunur görüntülemesi için kullanılan
  * özet kayıt ({@code leave_requests} tablosundan okunur, PRJ-2 B.4).
  *
- * <p>İzin oluşturma ve onay/red süreçleri Aşama 5'te geliştirilecektir; bu kayıt yalnızca mevcut
+ * <p>İzin oluşturma ve onay/red süreçleri {@link LeaveRequest} üzerinden yürür; bu kayıt yalnızca
  * izin geçmişinin listelenmesini sağlar.
  */
 
@@ -29,14 +29,11 @@ public record LeaveSummary(
         Objects.requireNonNull(status, "status");
     }
 
-    /** Veritabanındaki durum kodunu ekranda gösterilecek Türkçe etikete çevirir. */
+    /**
+     * Veritabanındaki durum kodunun Türkçe etiketi. Etiketler tek yerde, {@link LeaveStatus}'ta
+     * tutulur; burada ayrı bir {@code switch} ile tekrar edilmez.
+     */
     public String statusDisplayName() {
-        return switch (status) {
-            case "PENDING" -> "Beklemede";
-            case "APPROVED" -> "Onaylandı";
-            case "REJECTED" -> "Reddedildi";
-            case "CANCELLED" -> "İptal Edildi";
-            default -> status;
-        };
+        return LeaveStatus.fromCode(status).getDisplayName();
     }
 }

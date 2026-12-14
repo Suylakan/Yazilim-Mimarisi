@@ -7,6 +7,7 @@ import tr.edu.klu.yurt.config.DatabaseManager;
 import tr.edu.klu.yurt.config.DemoDataSeeder;
 import tr.edu.klu.yurt.exception.AppException;
 import tr.edu.klu.yurt.ui.Navigator;
+import tr.edu.klu.yurt.ui.common.Views;
 
 /** JavaFX uygulamasının giriş noktası: veritabanını hazırlar ve giriş ekranını açar. */
 public class App extends Application {
@@ -53,10 +54,9 @@ public class App extends Application {
     }
 
     private static void showFatalError(String header, String detail) {
-        Alert alert = new Alert(Alert.AlertType.ERROR);
+        Alert alert = new Alert(Alert.AlertType.ERROR, detail, Views.OK);
         alert.setTitle(Navigator.APP_TITLE);
         alert.setHeaderText(header);
-        alert.setContentText(detail);
         alert.showAndWait();
     }
 

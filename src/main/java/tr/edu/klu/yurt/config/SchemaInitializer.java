@@ -10,16 +10,25 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
- * Boş bir veritabanına şemayı ({@code db/schema.sql}) ve örnek veriyi ({@code db/seed.sql}) kurar.
+ * Veritabanı şemasını kurar veya eski bir sürümden güncel sürüme yükseltir.
  *
- * <p>Kurulumun yapılıp yapılmadığı SQLite'ın {@code PRAGMA user_version} değeriyle izlenir:
- * değer 0 ise veritabanı yenidir. Tüm kurulum tek transaction içinde yapılır; bir hata olursa
- * yarım kalmış tablo bırakılmaz.
+ * <p>Şema sürümü SQLite'ın {@code PRAGMA user_version} değeriyle izlenir:
+ * <ul>
+ *   <li><b>0</b> — veritabanı yenidir: güncel şema ({@code db/schema.sql}) ve örnek veri
+ *       ({@code db/seed.sql}) kurulur.</li>
+ *   <li><b>1 … {@link #SCHEMA_VERSION}−1</b> — eski bir sürümdür: yalnızca eksik sürümlerin göç
+ *       betikleri ({@code db/migrations/V&lt;n&gt;__*.sql}) sırayla çalıştırılır. Örnek veri tekrar
+ *       eklenmez; kullanıcının girdiği kayıtlar korunur.</li>
+ *   <li><b>{@link #SCHEMA_VERSION}</b> — güncel: hiçbir şey yapılmaz.</li>
+ * </ul>
+ * Kurulum veya yükseltme tek transaction içinde yapılır; bir hata olursa yarım kalmış değişiklik
+ * bırakılmaz.
  *
- * <p>Geliştirme sırasında şema değişirse {@link #SCHEMA_VERSION} artırılır ve eski veritabanı
- * dosyası silinerek yeniden oluşturulur.
+ * <p><b>Şema değişirse:</b> {@code schema.sql} güncellenir, {@link #SCHEMA_VERSION} artırılır ve
+ * eski sürümden yeni sürüme geçiren betik {@link #MIGRATIONS} tablosuna eklenir.
  */
 final class SchemaInitializer {
 
@@ -28,16 +37,25 @@ final class SchemaInitializer {
     private static final String SCHEMA_SCRIPT = "/db/schema.sql";
     private static final String SEED_SCRIPT = "/db/seed.sql";
 
-    /** Veritabanı yeniyse şemayı ve örnek veriyi kurar; zaten kuruluysa hiçbir şey yapmaz. */
+    /** Hedef sürüm → bir önceki sürümden o sürüme yükselten göç betiği. */
+    private static final Map<Integer, String> MIGRATIONS = Map.of(
+            2, "/db/migrations/V2__leave_requests_cancelled.sql");
+
+    /** Veritabanı yeniyse kurar, eskiyse yükseltir, güncelse hiçbir şey yapmaz. */
     void initialize(Connection connection) throws SQLException {
-        if (readUserVersion(connection) >= SCHEMA_VERSION) {
+        int currentVersion = readUserVersion(connection);
+        if (currentVersion >= SCHEMA_VERSION) {
             return;
         }
         boolean previousAutoCommit = connection.getAutoCommit();
         connection.setAutoCommit(false);
         try {
-            runScript(connection, SCHEMA_SCRIPT);
-            runScript(connection, SEED_SCRIPT);
+            if (currentVersion == 0) {
+                runScript(connection, SCHEMA_SCRIPT);
+                runScript(connection, SEED_SCRIPT);
+            } else {
+                migrate(connection, currentVersion);
+            }
             try (Statement statement = connection.createStatement()) {
                 statement.execute("PRAGMA user_version = " + SCHEMA_VERSION);
             }
@@ -47,6 +65,19 @@ final class SchemaInitializer {
             throw e;
         } finally {
             connection.setAutoCommit(previousAutoCommit);
+        }
+    }
+
+    /** {@code fromVersion}'dan {@link #SCHEMA_VERSION}'a kadar eksik göç betiklerini sırayla çalıştırır. */
+    private void migrate(Connection connection, int fromVersion) throws SQLException {
+        for (int target = fromVersion + 1; target <= SCHEMA_VERSION; target++) {
+            String script = MIGRATIONS.get(target);
+            if (script == null) {
+                throw new IllegalStateException("Veritabanı şema sürüm " + fromVersion + "'den " + SCHEMA_VERSION
+                        + "'ye yükseltilemiyor (sürüm " + target + " için göç betiği yok). Geliştirme veritabanını "
+                        + "silip uygulamayı yeniden başlatın.");
+            }
+            runScript(connection, script);
         }
     }
 
